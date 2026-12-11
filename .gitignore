@@ -1,0 +1,30 @@
+# Dependencies and package manager caches
+node_modules/
+.npm/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Local environment files (keep examples)
+.env
+.env.*
+!.env.example
+
+# Vite / test artifacts
+*.local
+playwright-report/
+test-results/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
