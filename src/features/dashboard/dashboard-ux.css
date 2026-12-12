@@ -1,0 +1,125 @@
+/* Micro-interacciones, revelación de carga y refinamiento táctil para Centro de mando. */
+
+@keyframes dash-reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dash-reveal-opacity {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dash-spin-icon {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dash-reveal {
+  animation: dash-reveal-up 240ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) var(--reveal-delay, 0ms) both;
+}
+
+.dash__spin {
+  animation: dash-spin-icon 750ms linear infinite;
+}
+
+.dash__action-btn,
+.dash__panels .panel__link,
+.risk-map__class-link,
+.risk-cell--interactive,
+.priority {
+  transition:
+    transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    color 150ms ease;
+}
+
+.dash__action-btn:active:not(:disabled),
+.risk-cell--interactive:active,
+.priority:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dash__action-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 35, 26, 0.08);
+  }
+
+  .dash__panels .panel__link:hover {
+    background: rgba(30, 107, 46, 0.12);
+    border-color: var(--brand);
+    transform: translateY(-1px);
+  }
+
+  .risk-map__class-link:hover {
+    color: var(--brand);
+  }
+
+  .risk-map__class-link:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .risk-cell--interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(16, 35, 26, 0.11);
+  }
+
+  .priority:hover {
+    background: rgba(30, 107, 46, 0.045);
+    box-shadow: inset 0 0 0 1px rgba(30, 107, 46, 0.14);
+  }
+
+  .priority:hover .priority__bar {
+    transform: scaleY(1.1);
+  }
+}
+
+.priority__bar {
+  transition: transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-reveal {
+    animation-name: dash-reveal-opacity;
+    animation-duration: 150ms;
+    animation-delay: 0ms;
+  }
+
+  .dash__spin {
+    animation: none;
+  }
+
+  .dash__action-btn,
+  .dash__panels .panel__link,
+  .risk-map__class-link,
+  .risk-cell--interactive,
+  .priority,
+  .priority__bar {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- Silueta de carga: mismas rejillas que el panel real ---------- */
+.dash-skel__card { padding: 18px 20px; display: grid; gap: 12px; align-content: center; min-height: 132px; }
+.dash-skel__ring { grid-column: 2; grid-row: 1; justify-self: center; width: 416px; max-width: 100%; aspect-ratio: 1; padding: 8px; }
+.dash-skel__panel { gap: 20px; min-height: 340px; }
+@media (max-width: 1200px) {
+  .dash-skel__ring { grid-column: 1 / -1; width: min(416px, 100%); }
+  .dash-skel .dash__col { grid-column: auto !important; grid-row: auto !important; }
+}

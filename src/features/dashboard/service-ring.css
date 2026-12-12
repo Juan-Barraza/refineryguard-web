@@ -1,0 +1,296 @@
+/* Estilos complementarios de la rueda interactiva y hallazgos rotativos (sin tocar dashboard.css) */
+.service-ring {
+  isolation: isolate;
+  animation: service-ring-enter 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes service-ring-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.service-ring .magic-rings.service-ring__magic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.service-ring__wheel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  outline: none;
+}
+
+.service-ring__wheel:focus-visible {
+  outline: 3px solid var(--lima);
+  outline-offset: 4px;
+}
+
+.service-ring__outer-arc {
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.service-ring__outer-arc[data-dimmed='true'] {
+  opacity: 0.55;
+}
+
+.service-ring__segment {
+  cursor: pointer;
+  transform-box: view-box;
+  transform-origin: 220px 220px;
+  transition:
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    filter 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.service-ring__segment[data-active='true'] {
+  transform: scale(1.045);
+  filter: drop-shadow(0 4px 10px rgba(16, 35, 26, 0.16));
+}
+
+.service-ring__segment[data-dimmed='true'] {
+  opacity: 0.32;
+}
+
+.service-ring__center {
+  z-index: 2;
+  pointer-events: none;
+  padding: 0 22%;
+}
+
+.service-ring__readout {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  text-align: center;
+  width: 100%;
+  animation: service-ring-readout-fade 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.service-ring__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.service-ring__swatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.service-ring__value {
+  font-variant-numeric: tabular-nums;
+  transition: color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.service-ring__caption {
+  max-width: 184px;
+  line-height: 1.3;
+}
+
+.service-ring__subdetail {
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+  max-width: 176px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hallazgos rotativos dentro del centro de la rueda */
+.rotating-findings {
+  pointer-events: auto;
+  margin-top: 4px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 182px;
+}
+
+.rotating-findings__item {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(30, 107, 46, 0.055);
+  border: 1px solid rgba(30, 107, 46, 0.14);
+  color: var(--texto);
+  text-align: left;
+  max-width: 100%;
+  animation: service-ring-finding-in 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.service-ring .rotating-findings__icon {
+  width: 13px;
+  height: 13px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--brand);
+}
+
+.rotating-findings__text {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.32;
+  color: var(--texto);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.rotating-findings__dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.rotating-findings__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: manipulation;
+}
+
+.rotating-findings__bar {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(16, 35, 26, 0.2);
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.rotating-findings__dot:hover .rotating-findings__bar {
+  background: rgba(30, 107, 46, 0.55);
+}
+
+.rotating-findings__dot[aria-selected='true'] .rotating-findings__bar {
+  background: var(--brand);
+}
+
+.rotating-findings__dot:focus-visible {
+  outline: 2px solid var(--lima);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+@keyframes service-ring-readout-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes service-ring-finding-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 719px) {
+  .service-ring .service-ring__center {
+    padding: 0 20%;
+  }
+
+  .service-ring .service-ring__readout {
+    gap: 3px;
+  }
+
+  .service-ring .service-ring__label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .service-ring .service-ring__value {
+    font-size: 46px;
+  }
+
+  .service-ring .service-ring__caption {
+    font-size: 13px;
+  }
+
+  .service-ring .rotating-findings {
+    margin-top: 2px;
+    gap: 4px;
+    max-width: 152px;
+  }
+
+  .service-ring .rotating-findings__item {
+    padding: 4px 8px;
+  }
+
+  .service-ring .rotating-findings__text {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-ring {
+    animation-name: service-ring-opacity-only;
+    animation-duration: 160ms;
+  }
+
+  .service-ring__segment[data-active='true'] {
+    transform: none;
+  }
+
+  .service-ring__readout,
+  .rotating-findings__item {
+    animation-name: service-ring-opacity-only;
+  }
+}
+
+@keyframes service-ring-opacity-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

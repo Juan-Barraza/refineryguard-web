@@ -1,0 +1,3 @@
+.loading-region { display: block; }
+.loading-region__note { margin-top: var(--sp-4); text-align: center; font-size: var(--fs-ui); color: var(--secundario); }
+.loading-region__note--offline { color: var(--alerta); font-weight: 500; }

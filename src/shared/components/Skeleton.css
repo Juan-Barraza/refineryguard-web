@@ -1,0 +1,5 @@
+.skeleton {
+  display: block; background: linear-gradient(90deg, #e7ede6 25%, #f1f5ef 50%, #e7ede6 75%); background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }

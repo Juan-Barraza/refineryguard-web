@@ -1,0 +1,181 @@
+/* Laboratorio de simulaciones. Colores solo con los tokens de src/styles.css. */
+.sim { position: relative; max-width: var(--page-width); margin: 0 auto; padding: var(--page-pad-top) var(--page-pad-x) var(--page-pad-bottom); }
+.sim::before {
+  content: ''; position: absolute; inset: 0 -50vw; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 420px at 50% 240px, rgba(141, 198, 63, 0.14), transparent 70%),
+    repeating-radial-gradient(circle at 50% 520px, transparent 0 190px, rgba(30, 107, 46, 0.055) 190px 191px);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+.sim__state { display: grid; justify-items: center; padding: 32px 0; }
+
+.sim-hero { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.sim-hero__eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--oro-texto); }
+.sim-hero h1 { font-family: var(--font-display); font-weight: 700; font-size: 48px; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.sim-hero__lead { font-size: 17px; color: var(--secundario); }
+
+.sim-assumptions { margin: 12px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.sim-assumption {
+  display: grid; gap: 6px; justify-items: center; min-width: 99px; padding: 12px 20px; border-radius: 14px;
+  background: rgba(16, 35, 26, 0.05); border: 1px solid var(--borde);
+}
+.sim-assumption dt { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--secundario); }
+.sim-assumption dd { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.sim-badge {
+  margin-top: 8px; display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 20px; border-radius: 999px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; text-align: center;
+  color: var(--transito); background: rgba(11, 111, 174, 0.07); border: 1px solid rgba(11, 111, 174, 0.4);
+}
+.sim-running { margin-top: 8px; width: min(720px, 100%); }
+
+/* ---------- Comparación ---------- */
+.sim-compare {
+  --sim-row: 92px; --sim-head: 80px;
+  margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1fr); gap: 0 24px; align-items: start;
+}
+.sim-compare--skeleton { min-height: 340px; }
+.sim-card { padding: 24px 28px 8px; min-width: 0; }
+.sim-card--ref { text-align: right; }
+.sim-card--cand { border-color: rgba(224, 168, 0, 0.7); }
+.sim-card__head { height: var(--sim-head); display: grid; align-content: start; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--borde); box-sizing: content-box; }
+.sim-card__title { display: flex; align-items: center; gap: 12px; }
+.sim-card--ref .sim-card__title { justify-content: flex-end; flex-direction: row-reverse; }
+.sim-card__title h2 { font-family: var(--font-display); font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.sim-card--cand .sim-card__title h2 { color: var(--oro-texto); }
+.sim-card__head p { font-size: 14px; color: var(--secundario); }
+.sim-card__tag {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
+  color: var(--secundario); background: var(--fondo); border: 1px solid var(--borde);
+}
+.sim-card--cand .sim-card__tag { color: var(--oro-texto); background: rgba(224, 168, 0, 0.16); border-color: rgba(143, 106, 0, 0.35); }
+.sim-card__rows { margin: 0; }
+.sim-metric { height: var(--sim-row); display: grid; align-content: center; gap: 6px; border-top: 1px solid var(--borde); }
+.sim-metric:first-child { border-top: 0; }
+.sim-metric dt { font-size: 11px; }
+.sim-metric dd { margin: 0; font-family: var(--font-display); font-size: 36px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sim-card--ref .sim-metric dd { color: var(--secundario); }
+.sim-metric dd.is-na { font-size: 24px; font-weight: 500; color: var(--secundario); }
+
+.sim-mid { position: relative; display: grid; justify-items: center; align-content: start; }
+.sim-mid::before { content: ""; position: absolute; top: 56px; bottom: 0; width: 0; border-left: 2px dashed rgba(224, 168, 0, 0.45); }
+.sim-mid__vs {
+  margin-top: 0; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 16px;
+  color: var(--oro-texto); background: rgba(224, 168, 0, 0.16); border: 1px solid rgba(143, 106, 0, 0.55);
+}
+.sim-mid__list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; }
+.sim-mid__item { height: var(--sim-row); display: grid; place-items: center; position: relative; }
+.sim-mid__item:first-child { margin-top: calc(var(--sim-head) - 17px); }
+.sim-delta {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 52px; height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; background: var(--superficie);
+}
+.sim-delta--better { color: var(--ok); background: rgba(141, 198, 63, 0.2); border-color: rgba(30, 107, 46, 0.4); }
+.sim-delta--worse { color: var(--alerta); background: rgba(180, 87, 10, 0.1); border-color: rgba(180, 87, 10, 0.45); }
+.sim-delta--neutral { color: var(--secundario); background: var(--fondo); border-color: var(--borde); }
+
+/* ---------- Gráfico ---------- */
+.sim-chart .detail-card__title { text-wrap: balance; }
+.sim-legend--ref { background: var(--secundario); opacity: 0.65; }
+.sim-legend--cand { background: var(--oro); }
+
+/* ---------- Inferior ---------- */
+.sim-bottom { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+.sim-materials__cols { font-family: var(--font-mono); font-size: 12px; color: var(--secundario); white-space: nowrap; }
+.sim-materials__list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; }
+.sim-material {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 41px; padding: 8px 6px; border-top: 1px solid var(--borde); border-radius: 8px;
+  transition: background-color var(--dur-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), border-color var(--dur-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform var(--dur-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  animation: sim-item-enter var(--dur-base, 220ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+.sim-material:nth-child(1) { animation-delay: 0ms; }
+.sim-material:nth-child(2) { animation-delay: 25ms; }
+.sim-material:nth-child(3) { animation-delay: 50ms; }
+.sim-material:nth-child(4) { animation-delay: 75ms; }
+.sim-material:nth-child(5) { animation-delay: 100ms; }
+.sim-material:nth-child(6) { animation-delay: 125ms; }
+.sim-material:nth-child(7) { animation-delay: 150ms; }
+.sim-material:nth-child(8) { animation-delay: 175ms; }
+.sim-material:nth-child(n+9) { animation-delay: 200ms; }
+@keyframes sim-item-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .sim-material:hover { background: rgba(30, 107, 46, 0.045); }
+}
+.sim-material__code { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ok); text-decoration: none; }
+.sim-material__code:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sim-material__name { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sim-material__values { font-family: var(--font-mono); font-size: 13px; color: var(--secundario); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sim-material__values strong { color: var(--oro-texto); font-weight: 700; }
+.sim-materials__more {
+  margin-top: 12px; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--borde); background: var(--superficie);
+  font-size: 14px; font-weight: 500; touch-action: manipulation;
+  transition: border-color var(--dur-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), color var(--dur-fast, 150ms) var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+.sim-materials__more:hover { border-color: var(--brand); color: var(--brand); }
+
+.sim-review { padding: 24px; display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }
+.sim-review__text { max-width: 44ch; font-size: 14px; line-height: 1.55; color: var(--secundario); text-wrap: balance; }
+.sim-review__buttons { margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.sim-review__note { font-size: 12px; color: var(--secundario); }
+.sim-review--sent { border-color: rgba(30, 107, 46, 0.35); background: linear-gradient(rgba(141, 198, 63, 0.1), rgba(141, 198, 63, 0.1)), var(--superficie); }
+
+@media (max-width: 1023px) {
+  .sim { padding: 32px 20px 28px; }
+  .sim-hero h1 { font-size: 34px; }
+  .sim-compare { grid-template-columns: 1fr; gap: 16px; }
+  .sim-card--ref { text-align: left; }
+  .sim-card--ref .sim-card__title { justify-content: flex-start; flex-direction: row-reverse; }
+  .sim-card--ref .sim-card__title { flex-direction: row; }
+  .sim-compare { --sim-row: auto; --sim-head: auto; }
+  .sim-card__head { height: auto; }
+  .sim-metric { height: auto; padding: 14px 0; }
+  .sim-mid { order: 2; }
+  .sim-compare > .sim-card--ref { order: 1; }
+  .sim-compare > .sim-card--cand { order: 3; }
+  .sim-mid__vs, .sim-mid::before { display: none; }
+  .sim-mid__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sim-mid__item { height: auto; }
+  .sim-mid__item:first-child { margin-top: 0; }
+  .sim-bottom { grid-template-columns: 1fr; }
+}
+@media (max-width: 639px) {
+  .sim { padding: 24px 16px 24px; }
+  .sim-hero h1 { font-size: 28px; }
+  .sim-card { padding: 20px 16px 8px; }
+  .sim-materials__list { gap: 10px; }
+  .sim-material {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "code values"
+      "name name";
+    align-items: baseline;
+    gap: 6px 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: rgba(16, 35, 26, 0.025);
+  }
+  .sim-material__code { grid-area: code; }
+  .sim-material__values { grid-area: values; justify-self: end; }
+  .sim-material__name {
+    grid-area: name;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+    font-size: 14px;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (max-width: 639px) {
+  .sim-material:hover { border-color: rgba(30, 107, 46, 0.35); background: rgba(30, 107, 46, 0.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sim-material { animation: none; transition: background-color 0.01ms; }
+  .sim-materials__more { transition: none; }
+}
+.sim-materials__cap { margin-top: 8px; font-size: 13px; color: var(--secundario); }
+.sim-review__buttons button { touch-action: manipulation; }

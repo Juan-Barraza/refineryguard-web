@@ -1,0 +1,32 @@
+.state-card {
+  width: min(480px, 100%); padding: 36px 32px; display: grid; gap: 12px; justify-items: center; text-align: center;
+  border-width: 1px;
+}
+.state-card__badge {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; border: 1px solid;
+  font-family: var(--font-mono); font-size: 18px; font-weight: 700;
+}
+.state-card__title { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-top: 4px; }
+.state-card__text { color: var(--secundario); font-size: 14px; line-height: 1.5; max-width: 38ch; margin-bottom: 8px; }
+
+.state-card--info { border-color: rgba(11, 111, 174, 0.35); }
+.state-card--info .state-card__badge { color: var(--transito); background: rgba(11, 111, 174, 0.08); border-color: rgba(11, 111, 174, 0.35); }
+.state-card--danger { border-color: rgba(198, 50, 40, 0.35); }
+.state-card--danger .state-card__badge { color: var(--critico); background: rgba(198, 50, 40, 0.08); border-color: rgba(198, 50, 40, 0.35); }
+.state-card--warn { border-color: rgba(180, 87, 10, 0.35); }
+.state-card--warn .state-card__badge { color: var(--alerta); background: rgba(180, 87, 10, 0.08); border-color: rgba(180, 87, 10, 0.35); }
+.state-card--gold { border-color: rgba(143, 106, 0, 0.35); }
+.state-card--gold .state-card__badge { color: var(--oro-texto); background: rgba(224, 168, 0, 0.14); border-color: rgba(143, 106, 0, 0.35); }
+.state-card--neutral .state-card__badge { color: var(--secundario); background: var(--fondo); border-color: var(--borde); }
+.meta-chip.state-card__code { display: inline-block; max-width: 100%; height: auto; min-height: var(--chip); padding-block: 5px; line-height: 1.4; text-align: center; border-radius: var(--radius-md); overflow-wrap: anywhere; text-transform: none; letter-spacing: 0.04em; }
+.state-card__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-3); }
+.state-card__link {
+  min-height: var(--control); padding: 0 var(--sp-3); border: 0; background: none; border-radius: var(--radius-control);
+  font-weight: 600; font-size: var(--fs-ui); color: var(--brand); text-decoration: underline; text-underline-offset: 4px;
+  touch-action: manipulation;
+}
+.state-card__link:hover { color: var(--brand-hover); }
+@media (max-width: 639px) {
+  .state-card__actions { flex-direction: column; align-items: stretch; align-self: stretch; }
+  .state-card__actions > * { width: 100%; }
+}

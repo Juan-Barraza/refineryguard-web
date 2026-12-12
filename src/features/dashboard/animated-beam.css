@@ -1,0 +1,61 @@
+/* Conectores curvos AnimatedBeam para DashboardPage (solo escritorio donde flanquean la rueda). */
+@keyframes previa-beam-dash {
+  to {
+    stroke-dashoffset: var(--beam-travel, -100);
+  }
+}
+
+.animated-beam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.animated-beam__pulse {
+  animation: previa-beam-dash var(--beam-duration, 3.4s) linear infinite;
+  animation-delay: var(--beam-delay, 0s);
+  animation-play-state: var(--beam-play-state, running);
+}
+
+.dash-stage-beams {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+/* Asegura contexto de apilamiento cuando el contenedor monta DashboardStageBeams sin tocar dashboard.css */
+@supports selector(:has(*)) {
+  :has(> .dash-stage-beams) {
+    position: relative;
+  }
+
+  :has(> .dash-stage-beams) > :not(.dash-stage-beams) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* AnimatedBeam genérico oculto bajo 1024 px */
+@media (max-width: 1023px) {
+  .animated-beam--desktop-only {
+    display: none;
+  }
+}
+
+/* En .dash__stage (dashboard.css), las columnas flanquean la rueda solo sobre 1200 px */
+@media (max-width: 1200px) {
+  .dash-stage-beams {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-beam__pulse {
+    animation: none !important;
+    display: none;
+  }
+}

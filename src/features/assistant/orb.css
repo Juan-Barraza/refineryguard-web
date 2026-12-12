@@ -1,0 +1,310 @@
+/* Orbe PrevIA: ojo óptico en esfera de cristal claro con iris/pupila nítidos y reacción por estado. */
+
+@keyframes previa-orb-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.028); }
+}
+
+@keyframes previa-orb-listen {
+  0%, 100% { transform: scale(1.02); }
+  50% { transform: scale(1.07); }
+}
+
+@keyframes previa-orb-think {
+  0%, 100% { transform: scale(1) rotate(-1.5deg); }
+  50% { transform: scale(1.035) rotate(1.5deg); }
+}
+
+@keyframes previa-orb-speak {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.065); }
+  55% { transform: scale(0.985); }
+  80% { transform: scale(1.045); }
+}
+
+@keyframes previa-ring-idle {
+  0% { transform: scale(0.95); opacity: 0.34; }
+  70% { opacity: 0.12; }
+  100% { transform: scale(1.17); opacity: 0; }
+}
+
+@keyframes previa-ring-in {
+  0% { transform: scale(1.26); opacity: 0; }
+  40% { opacity: 0.85; }
+  100% { transform: scale(0.92); opacity: 0; }
+}
+
+@keyframes previa-ring-out {
+  0% { transform: scale(0.92); opacity: 0.86; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+
+@keyframes previa-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes previa-gaze-idle {
+  0%, 100% { transform: translate(0, 0); }
+  28% { transform: translate(2.2px, -1.2px); }
+  58% { transform: translate(-2.2px, 1px); }
+  82% { transform: translate(1.2px, 1.4px); }
+}
+
+@keyframes previa-gaze-think {
+  0%, 100% { transform: translate(-5px, -1px); }
+  50% { transform: translate(5px, -1px); }
+}
+
+@keyframes previa-pupil-listen {
+  0%, 100% { transform: scale(1.04); }
+  50% { transform: scale(1.16); }
+}
+
+@keyframes previa-pupil-speak {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.18); }
+  66% { transform: scale(0.94); }
+}
+
+@keyframes previa-blink {
+  0%, 89%, 100% { transform: scaleY(1); }
+  92% { transform: scaleY(0.14); }
+  95% { transform: scaleY(1); }
+}
+
+.previa-orb {
+  --orb-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  isolation: isolate;
+}
+
+.previa-orb__ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(30, 107, 46, 0.36);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.previa-orb__ring--secondary {
+  animation-delay: 0.52s;
+}
+
+.previa-orb__core {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1.5px solid rgba(30, 107, 46, 0.42);
+  will-change: transform;
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, 0.98),
+    inset 0 -4px 8px rgba(141, 198, 63, 0.18),
+    0 4px 12px rgba(16, 35, 26, 0.14);
+  transition:
+    border-color 180ms var(--orb-ease-out),
+    box-shadow 180ms var(--orb-ease-out);
+}
+
+/* Cúpula de cristal translúcido luminoso para máxima legibilidad del ojo */
+.previa-orb__sphere {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.99) 0%, rgba(246, 252, 244, 0.96) 46%, #e4f0df 80%, #c8dfbe 100%);
+  transition: background 220ms var(--orb-ease-out);
+}
+
+.previa-orb__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 9999px;
+  opacity: 0;
+  transition: opacity 220ms var(--orb-ease-out);
+  pointer-events: none;
+}
+
+.previa-orb[data-gpu-ready='true'] .previa-orb__canvas {
+  opacity: 1;
+}
+
+.previa-orb[data-gpu-ready='true'] .previa-orb__iris {
+  opacity: 0;
+}
+
+/* Ojo vectorial nítido (fallback sin WebGPU o con movimiento reducido) */
+.previa-orb__iris {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(16, 35, 26, 0.16));
+  transition:
+    opacity 200ms var(--orb-ease-out),
+    transform 180ms var(--orb-ease-out);
+}
+
+.previa-orb__aperture {
+  transform-origin: 50px 50px;
+}
+
+.previa-orb__gaze,
+.previa-orb__pupil {
+  transform-origin: 50px 50px;
+}
+
+.previa-orb__sheen {
+  position: absolute;
+  inset: 5% 15% 56% 15%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+/* ---------- Estados ---------- */
+.previa-orb[data-state='idle'] .previa-orb__core {
+  animation: previa-orb-breathe 3.6s ease-in-out infinite;
+}
+.previa-orb[data-state='idle'] .previa-orb__ring--primary {
+  animation: previa-ring-idle 3.2s var(--orb-ease-out) infinite;
+}
+.previa-orb[data-state='idle'] .previa-orb__aperture {
+  animation: previa-blink 5.4s ease-in-out infinite;
+}
+.previa-orb[data-state='idle'] .previa-orb__gaze {
+  animation: previa-gaze-idle 5.2s ease-in-out infinite;
+}
+
+.previa-orb[data-state='listening'] .previa-orb__core {
+  border-color: rgba(30, 107, 46, 0.86);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, 0.98),
+    inset 0 -3px 8px rgba(141, 198, 63, 0.28),
+    0 0 0 3px rgba(141, 198, 63, 0.34),
+    0 5px 14px rgba(30, 107, 46, 0.22);
+  animation: previa-orb-listen 1.15s ease-in-out infinite;
+}
+.previa-orb[data-state='listening'] .previa-orb__ring {
+  border-width: 2px;
+  border-color: rgba(141, 198, 63, 0.92);
+  animation: previa-ring-in 1.2s var(--orb-ease-out) infinite;
+}
+.previa-orb[data-state='listening'] .previa-orb__iris {
+  transform: scale(1.05);
+}
+.previa-orb[data-state='listening'] .previa-orb__pupil {
+  animation: previa-pupil-listen 1.15s ease-in-out infinite;
+}
+
+.previa-orb[data-state='thinking'] .previa-orb__core {
+  border-color: rgba(224, 168, 0, 0.85);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 8px rgba(224, 168, 0, 0.24),
+    0 4px 12px rgba(143, 106, 0, 0.2);
+  animation: previa-orb-think 1.4s ease-in-out infinite;
+}
+.previa-orb[data-state='thinking'] .previa-orb__ring--primary {
+  inset: -4px;
+  border-width: 2px;
+  border-style: dashed;
+  border-color: #e0a800;
+  opacity: 0.96;
+  animation: previa-spin 2.1s linear infinite;
+}
+.previa-orb[data-state='thinking'] .previa-orb__ring--secondary {
+  inset: -2px;
+  border-color: rgba(30, 107, 46, 0.42);
+  opacity: 0.55;
+}
+.previa-orb[data-state='thinking'] .previa-orb__gaze {
+  animation: previa-gaze-think 1.1s ease-in-out infinite;
+}
+
+.previa-orb[data-state='speaking'] .previa-orb__core {
+  border-color: rgba(30, 107, 46, 0.84);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, 0.98),
+    inset 0 -3px 9px rgba(141, 198, 63, 0.36),
+    0 0 0 2px rgba(141, 198, 63, 0.36),
+    0 4px 14px rgba(30, 107, 46, 0.24);
+  animation: previa-orb-speak 0.85s ease-in-out infinite;
+}
+.previa-orb[data-state='speaking'] .previa-orb__ring {
+  border-width: 2px;
+  border-color: rgba(141, 198, 63, 0.9);
+  animation: previa-ring-out 1s var(--orb-ease-out) infinite;
+}
+.previa-orb[data-state='speaking'] .previa-orb__ring--secondary {
+  border-color: rgba(30, 107, 46, 0.7);
+  animation-delay: 0.4s;
+}
+.previa-orb[data-state='speaking'] .previa-orb__pupil {
+  animation: previa-pupil-speak 0.85s ease-in-out infinite;
+}
+
+.previa-orb[data-state='offline'] .previa-orb__core {
+  border-color: rgba(97, 113, 104, 0.62);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.9),
+    inset 0 -4px 8px rgba(97, 113, 104, 0.16),
+    0 2px 8px rgba(16, 35, 26, 0.1);
+}
+.previa-orb[data-state='offline'] .previa-orb__sphere {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.96) 0%, #eef2ef 52%, #dce2de 82%, #cbd3ce 100%);
+}
+.previa-orb[data-state='offline'] .previa-orb__ring--primary {
+  inset: -3px;
+  border-width: 1.5px;
+  border-style: dashed;
+  border-color: rgba(97, 113, 104, 0.65);
+  opacity: 0.78;
+}
+
+.previa-orb[data-state='error'] .previa-orb__core {
+  border-color: rgba(198, 50, 40, 0.88);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.94),
+    inset 0 -4px 8px rgba(198, 50, 40, 0.22),
+    0 0 0 2.5px rgba(198, 50, 40, 0.22),
+    0 4px 12px rgba(198, 50, 40, 0.2);
+}
+.previa-orb[data-state='error'] .previa-orb__sphere {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.98) 0%, #fef4f3 48%, #f8dedb 80%, #efc2bd 100%);
+}
+.previa-orb[data-state='error'] .previa-orb__ring--primary {
+  inset: -3.5px;
+  border-width: 2px;
+  border-color: rgba(198, 50, 40, 0.9);
+  opacity: 0.95;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previa-orb,
+  .previa-orb * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .previa-orb[data-state='listening'] .previa-orb__ring--primary {
+    opacity: 0.85;
+  }
+
+  .previa-orb[data-state='speaking'] .previa-orb__ring--primary {
+    opacity: 0.85;
+    border-color: rgba(30, 107, 46, 0.85);
+  }
+}

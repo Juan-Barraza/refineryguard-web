@@ -1,0 +1,297 @@
+/* Bento styling para tarjetas KPI de PrevIA (paleta clara Ecopetrol). */
+.kpi-bento {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  height: 100%;
+  border-color: #dbe4d8;
+  background: var(--superficie);
+  box-shadow: 0 1px 2px rgba(16, 35, 26, 0.04), 0 8px 24px rgba(16, 35, 26, 0.045);
+  transition:
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 200ms ease;
+}
+
+.kpi-bento.stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 15px 19px;
+  min-height: 132px;
+}
+
+/* Barra superior semántica sutil para lectura rápida de prioridad */
+.kpi-bento::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: rgba(30, 107, 46, 0.25);
+  pointer-events: none;
+}
+
+.kpi-bento--critical::before {
+  background: var(--critico);
+}
+
+.kpi-bento--ok::before {
+  background: var(--ok);
+}
+
+.kpi-bento--alert::before {
+  background: var(--alerta);
+}
+
+.kpi-bento--gold::before {
+  background: var(--amarillo);
+}
+
+/* Borde degradado sutil revelado al hover / foco */
+.kpi-bento::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(30, 107, 46, 0.36),
+    rgba(141, 198, 63, 0.3) 52%,
+    rgba(224, 168, 0, 0.24)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.kpi-bento--critical::after {
+  background: linear-gradient(
+    135deg,
+    rgba(198, 50, 40, 0.36),
+    rgba(30, 107, 46, 0.22) 60%,
+    rgba(141, 198, 63, 0.18)
+  );
+}
+
+.kpi-bento--alert::after {
+  background: linear-gradient(
+    135deg,
+    rgba(180, 87, 10, 0.34),
+    rgba(224, 168, 0, 0.26) 55%,
+    rgba(30, 107, 46, 0.2)
+  );
+}
+
+.kpi-bento--gold::after {
+  background: linear-gradient(
+    135deg,
+    rgba(224, 168, 0, 0.44),
+    rgba(141, 198, 63, 0.28) 55%,
+    rgba(30, 107, 46, 0.24)
+  );
+}
+
+/* Patrón sutil de puntos Bento */
+.kpi-bento__dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: radial-gradient(circle at center, rgba(30, 107, 46, 0.085) 1px, transparent 1px);
+  background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 45%, transparent 100%);
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.kpi-bento--persistent .kpi-bento__dots,
+.kpi-bento--persistent::after,
+.kpi-bento:focus-within .kpi-bento__dots,
+.kpi-bento:focus-within::after {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kpi-bento:hover {
+    transform: translateY(-2px);
+    border-color: rgba(30, 107, 46, 0.28);
+    box-shadow: 0 4px 10px rgba(16, 35, 26, 0.05), 0 14px 32px rgba(30, 107, 46, 0.09);
+  }
+
+  .kpi-bento:hover .kpi-bento__icon {
+    transform: scale(1.06);
+  }
+
+  .kpi-bento:hover .kpi-bento__dots,
+  .kpi-bento:hover::after {
+    opacity: 1;
+  }
+}
+
+.kpi-bento__body {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Cabecera simétrica izquierda/derecha en una sola línea en escritorio */
+.kpi-bento .stat__head.kpi-bento__head {
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-height: 28px;
+}
+
+.kpi-bento--left .kpi-bento__head {
+  flex-direction: row-reverse;
+}
+
+.kpi-bento__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), background-color 200ms ease;
+}
+
+.kpi-bento__icon--default {
+  color: var(--brand);
+  background: rgba(30, 107, 46, 0.08);
+  border-color: rgba(30, 107, 46, 0.14);
+}
+
+.kpi-bento__icon--ok {
+  color: var(--ok);
+  background: rgba(141, 198, 63, 0.18);
+  border-color: rgba(30, 107, 46, 0.18);
+}
+
+.kpi-bento__icon--critical {
+  color: var(--critico);
+  background: rgba(198, 50, 40, 0.09);
+  border-color: rgba(198, 50, 40, 0.18);
+}
+
+.kpi-bento__icon--alert {
+  color: var(--alerta);
+  background: rgba(180, 87, 10, 0.09);
+  border-color: rgba(180, 87, 10, 0.18);
+}
+
+.kpi-bento__icon--gold {
+  color: var(--oro-texto);
+  background: rgba(224, 168, 0, 0.16);
+  border-color: rgba(143, 106, 0, 0.24);
+}
+
+.kpi-bento .kpi-bento__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  line-height: 1.3;
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.kpi-bento .kpi-bento__badge {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  max-width: 140px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding: 3px 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cifra y detalle con tabular-nums y línea de contexto al pie */
+.kpi-bento .stat__figure {
+  min-width: 0;
+  gap: 6px 8px;
+  font-variant-numeric: tabular-nums;
+  align-items: baseline;
+}
+
+.kpi-bento .stat__value {
+  font-size: clamp(30px, 2.35vw, 38px);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.kpi-bento .stat__unit {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.kpi-bento .stat__detail {
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(221, 229, 220, 0.72);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+@media (max-width: 1200px) {
+  .kpi-bento .stat__head.kpi-bento__head {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .kpi-bento__label {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 719px) {
+  .kpi-bento--left .kpi-bento__head {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 479px) {
+  .kpi-bento.stat {
+    padding: 18px;
+    min-height: 0;
+  }
+
+  .kpi-bento .stat__value {
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-bento,
+  .kpi-bento::after,
+  .kpi-bento__dots,
+  .kpi-bento__icon {
+    transition-duration: 0.01ms !important;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .kpi-bento:hover {
+      transform: none;
+    }
+  }
+}
