@@ -105,7 +105,6 @@
 .pc-movements { margin-top: 32px; padding: 0 0 8px; overflow: hidden; }
 .pc-movements__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 28px 18px; }
 .pc-movements__head h2 { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
-.pc-audit { font-size: 14px; font-weight: 600; color: var(--oro-texto); opacity: 0.55; cursor: not-allowed; white-space: nowrap; }
 .pc-movements__stale { margin: 0 28px 12px; }
 .pc-movements__pager { padding: 8px 20px 12px; }
 .pc-skeleton-rows { display: grid; gap: 12px; padding: 8px 28px 24px; }
@@ -157,6 +156,13 @@
 .pc-type--CONSUMPTION { color: var(--alerta); background: rgba(180, 87, 10, 0.08); border-color: rgba(180, 87, 10, 0.3); }
 .pc-type--ADJUSTMENT { color: var(--transito); background: rgba(11, 111, 174, 0.08); border-color: rgba(11, 111, 174, 0.3); }
 
+/* Mantener libre la zona de registro de Bodega. */
+.app-main:has(.pc-form) + .glass-dock { justify-content: flex-end; }
+.pc-form :is(input, select, button) { scroll-margin-block: 100px; }
+@media (max-width: 767px) {
+  .app-main:has(.pc-form) + .glass-dock { position: static; justify-content: center; }
+}
+
 /* ---------- Responsivo ---------- */
 @media (max-width: 1023px) {
   .pc-grid { grid-template-columns: minmax(0, 1fr); }
@@ -175,6 +181,8 @@
   .pc-movements__head { padding: 20px 18px 14px; flex-wrap: wrap; }
   .pc-picker__option { grid-template-columns: 76px minmax(0, 1fr); }
   .pc-picker__stock { display: none; }
+  .pc-picker__pending { display: block; grid-column: 2; }
+  .pc-picker__option { row-gap: 2px; }
   .pc-picker__list { top: 76px; }
 
   .pc-table-scroll { overflow-x: visible; padding: 0 16px 12px; }

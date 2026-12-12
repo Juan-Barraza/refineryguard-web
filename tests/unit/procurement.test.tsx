@@ -68,6 +68,7 @@ describe('datos demo de abastecimiento', () => {
   })
 
   it('una recepción menor que lo pendiente no cierra la OC (OC-4361 ya recibió 120 de 200 M)', () => {
+    expect(procurementDemo.openOrdersFor('MAT-155').find((o) => o.id === 'OC-4361')?.quantity).toBe(80)
     const partial = procurementDemo.preview({ type: 'RECEIPT', materialCode: 'MAT-155', purchaseOrderId: 'OC-4361', quantity: 30, note: '' })
     expect(partial.closes.purchaseOrderId).toBeNull()
     const rest = procurementDemo.preview({ type: 'RECEIPT', materialCode: 'MAT-155', purchaseOrderId: 'OC-4361', quantity: 80, note: '' })

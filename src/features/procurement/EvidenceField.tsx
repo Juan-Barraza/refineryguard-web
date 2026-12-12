@@ -10,18 +10,15 @@ export interface EvidenceFile {
 interface Props {
   value: EvidenceFile | null
   onChange: (file: EvidenceFile | null) => void
-  /** En modo core la carga queda pendiente del contrato: el campo se deshabilita con una nota. */
-  uploadAvailable: boolean
   disabled?: boolean
 }
 
 /** Evidencia (PDF, JPG o PNG hasta 10 MB). En demo solo guarda nombre y tamaño; nada se sube. */
-export function EvidenceField({ value, onChange, uploadAvailable, disabled }: Props) {
+export function EvidenceField({ value, onChange, disabled }: Props) {
   const id = useId()
   const noteId = `${id}-note`
   const input = useRef<HTMLInputElement>(null)
   const [problem, setProblem] = useState<string | null>(null)
-  const locked = !uploadAvailable || disabled
 
   function pick(files: FileList | null) {
     const file = files?.[0]
@@ -43,7 +40,7 @@ export function EvidenceField({ value, onChange, uploadAvailable, disabled }: Pr
           type="file"
           name="evidence"
           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-          disabled={locked}
+          disabled={disabled}
           aria-describedby={noteId}
           onChange={(event) => pick(event.target.files)}
         />
@@ -54,12 +51,12 @@ export function EvidenceField({ value, onChange, uploadAvailable, disabled }: Pr
             <button type="button" className="pc-evidence__remove" onClick={() => { onChange(null); setProblem(null) }} disabled={disabled} aria-label={`Quitar ${value.name}`}>✕</button>
           </p>
         ) : (
-          <button type="button" className="btn-secondary pc-evidence__pick" onClick={() => input.current?.click()} disabled={locked}>
+          <button type="button" className="btn-secondary pc-evidence__pick" onClick={() => input.current?.click()} disabled={disabled}>
             Adjuntar archivo
           </button>
         )}
       </div>
-      <FieldMessage id={noteId} error={problem ?? undefined} hint={uploadAvailable ? 'PDF, JPG o PNG · hasta 10 MB' : 'La carga de evidencia estará disponible cuando Core la defina.'} />
+      <FieldMessage id={noteId} error={problem ?? undefined} hint="PDF, JPG o PNG · hasta 10 MB · Solo se simula el adjunto" />
     </div>
   )
 }

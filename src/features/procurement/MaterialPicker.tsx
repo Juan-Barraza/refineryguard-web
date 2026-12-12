@@ -11,6 +11,7 @@ export interface PickedMaterial {
 }
 
 interface Props {
+  receiving: boolean
   selected: PickedMaterial | null
   onSelect: (material: PickedMaterial | null) => void
   error?: string
@@ -22,7 +23,7 @@ interface Props {
 const PAGE_SIZE = 8
 
 /** Combobox ARIA (patrón lista): escribe, baja con ↓, elige con Enter y cierra con Esc. Busca en el catálogo de Materiales. */
-export function MaterialPicker({ selected, onSelect, onBlur, error, valid, disabled }: Props) {
+export function MaterialPicker({ receiving, selected, onSelect, onBlur, error, valid, disabled }: Props) {
   const id = useId()
   const listId = `${id}-list`
   const hintId = `${id}-hint`
@@ -43,8 +44,9 @@ export function MaterialPicker({ selected, onSelect, onBlur, error, valid, disab
     return () => window.clearTimeout(timer)
   }, [text, selected])
 
-  const query = useMaterials({ q: term || undefined, sort: 'code', page: 1, pageSize: PAGE_SIZE }, { enabled: open && !selected })
-  const items: MaterialListItem[] = query.data?.data.items ?? []
+  const query = useMaterials({ q: term || undefined, sort: 'code', preferInTransit: receiving, page: 1, pageSize: PAGE_SIZE }, { enabled: open && !selected })
+  const searching = query.isPending || query.isPlaceholderData || term !== text.trim()
+  const items: MaterialListItem[] = searching || query.isError ? [] : query.data?.data.items ?? []
 
   useEffect(() => setActive(0), [term])
 
@@ -69,9 +71,9 @@ export function MaterialPicker({ selected, onSelect, onBlur, error, valid, disab
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       setActive((index) => Math.max(index - 1, 0))
-    } else if (event.key === 'Enter' && open && items[active]) {
+    } else if (event.key === 'Enter' && open && !selected) {
       event.preventDefault()
-      choose(items[active]!)
+      if (items[active]) choose(items[active])
     } else if (event.key === 'Escape' && open) {
       event.preventDefault()
       event.stopPropagation()
@@ -80,7 +82,7 @@ export function MaterialPicker({ selected, onSelect, onBlur, error, valid, disab
   }
 
   const showList = open && !selected
-  const status = query.isPending ? 'Buscando…' : query.isError ? 'No pudimos buscar. Inténtalo de nuevo.' : items.length === 0 ? 'Sin coincidencias' : null
+  const status = searching ? 'Buscando…' : query.isError ? 'No pudimos buscar. Inténtalo de nuevo.' : items.length === 0 ? 'Sin coincidencias' : null
 
   return (
     <div className="pc-field pc-picker" ref={wrapper}>
@@ -103,7 +105,7 @@ export function MaterialPicker({ selected, onSelect, onBlur, error, valid, disab
         aria-invalid={error ? true : undefined}
         aria-describedby={hintId}
         onFocus={() => setOpen(true)}
-        onBlur={onBlur}
+        onBlur={() => { setOpen(false); onBlur?.() }}
         onChange={(event) => {
           if (selected) onSelect(null)
           setText(event.target.value)
@@ -127,7 +129,11 @@ export function MaterialPicker({ selected, onSelect, onBlur, error, valid, disab
             >
               <span className="pc-picker__code" translate="no">{item.code}</span>
               <span className="pc-picker__desc" title={item.description}>{item.description}</span>
-              <span className="pc-picker__stock">{formatMovementQuantity(item.stockOnHand, item.unit)}</span>
+              <span className={receiving ? 'pc-picker__stock pc-picker__pending' : 'pc-picker__stock'}>
+                {receiving
+                  ? item.inTransit > 0 ? `Por recibir · ${formatMovementQuantity(item.inTransit, item.unit)}` : 'Sin pendientes'
+                  : formatMovementQuantity(item.stockOnHand, item.unit)}
+              </span>
             </li>
           ))}
         </ul>

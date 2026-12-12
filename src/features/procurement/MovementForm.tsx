@@ -8,7 +8,7 @@ import { useSession } from '../auth/session'
 import { BalancePreview, type PreviewState } from './BalancePreview'
 import { EvidenceField, type EvidenceFile } from './EvidenceField'
 import { formatSignedMovement, parseQuantity } from './format'
-import { newIdempotencyKey, useMovementPreview, useRegisterMovement, useUndoMovement } from './hooks'
+import { newIdempotencyKey, useMovementPreview, useReceivableOrders, useRegisterMovement, useUndoMovement } from './hooks'
 import { MaterialPicker, type PickedMaterial } from './MaterialPicker'
 import { PurchaseOrderSelect } from './PurchaseOrderSelect'
 import { QuantityField } from './QuantityField'
@@ -86,7 +86,7 @@ export function MovementForm() {
   const [type, setType] = useState<MovementType>('RECEIPT')
   const [material, setMaterial] = useState<PickedMaterial | null>(null)
   const [pickerKey, setPickerKey] = useState(0)
-  const [orderId, setOrderId] = useState('')
+  const [chosenOrderId, setOrderId] = useState('')
   const [workOrder, setWorkOrder] = useState('')
   const [direction, setDirection] = useState<'IN' | 'OUT' | ''>('')
   const [quantityText, setQuantityText] = useState('')
@@ -97,8 +97,22 @@ export function MovementForm() {
   const register = useRegisterMovement()
   const undo = useUndoMovement()
 
+  const receiving = type === 'RECEIPT'
+  const lookup = useReceivableOrders(receiving && material ? material.code : null)
+  const orders = lookup.data ?? []
+  const loadingOrders = receiving && !!material && lookup.isPending
+  const selected = chosenOrderId
+    ? orders.find((order) => order.id === chosenOrderId)
+    : orders.length === 1 ? orders[0] : undefined
+  const orderId = lookup.isError ? '' : selected?.id ?? ''
+  const missingOrder = receiving && !!material && !orderId
   const quantity = parseQuantity(quantityText)
-  const quantityIssue = quantityText.trim() !== '' && quantity === null ? 'Escribe una cantidad mayor que cero, con hasta dos decimales.' : undefined
+  const overLimit = receiving && !!selected && quantity !== null && quantity > selected.quantity
+  const quantityIssue = overLimit
+    ? 'La cantidad supera el pendiente de la orden.'
+    : quantityText.trim() !== '' && quantity === null
+      ? 'Escribe una cantidad mayor que cero, con hasta dos decimales.'
+      : undefined
   const formRef = useRef<HTMLFormElement>(null)
   // Reglas que ya existían (obligatorio, cantidad > 0 con dos decimales); ahora se dicen en el campo, no solo apagando el botón.
   const validation = useFieldValidation(
@@ -107,7 +121,7 @@ export function MovementForm() {
       orderId: type === 'RECEIPT' && !orderId ? 'Elige la orden que estás recibiendo.' : undefined,
       workOrder: type === 'CONSUMPTION' && !workOrder.trim() ? 'Escribe la orden de trabajo, p. ej. OT-55990.' : undefined,
       direction: type === 'ADJUSTMENT' && !direction ? 'Indica si el ajuste suma o resta.' : undefined,
-      quantity: quantityText.trim() === '' ? 'Escribe la cantidad.' : quantity === null ? 'Escribe una cantidad mayor que cero, con hasta dos decimales.' : undefined,
+      quantity: missingOrder ? undefined : quantityText.trim() === '' ? 'Escribe la cantidad.' : quantityIssue,
       note: type === 'ADJUSTMENT' && !note.trim() ? 'Explica el motivo: queda en el registro.' : undefined,
     },
     { formRef },
@@ -115,20 +129,25 @@ export function MovementForm() {
 
   const draft = useMemo<MovementDraft | null>(() => {
     if (!material || quantity === null) return null
-    if (type === 'RECEIPT' && !orderId) return null
+    if (type === 'RECEIPT' && (!orderId || overLimit)) return null
     if (type === 'ADJUSTMENT' && !direction) return null
     return {
       type, materialCode: material.code, quantity, note: '',
       ...(type === 'RECEIPT' ? { purchaseOrderId: orderId } : {}),
       ...(type === 'ADJUSTMENT' ? { direction: direction as 'IN' | 'OUT' } : {}),
     }
-  }, [type, material, quantity, orderId, direction])
+  }, [type, material, quantity, orderId, direction, overLimit])
 
   const preview = useMovementPreview(draft)
   const ready = preview.data?.data
   const blocked = Boolean(ready?.warnings.some((warning) => warning.blocking))
 
   let previewState: PreviewState = { kind: 'idle' }
+  if (missingOrder) {
+    previewState = { kind: 'idle', hint: 'Para ver el saldo necesitas una orden con unidades pendientes.' }
+  } else if (overLimit) {
+    previewState = { kind: 'idle', hint: 'Revisa la cantidad pendiente antes de registrar la recepción.' }
+  }
   if (draft) {
     if (preview.waiting || (preview.isPending && !preview.isError)) previewState = { kind: 'loading' }
     else if (preview.isError) previewState = { kind: 'error', onRetry: () => void preview.refetch() }
@@ -148,9 +167,13 @@ export function MovementForm() {
 
   const pending = register.isPending
   const previewLoading = preview.waiting || previewState.kind === 'loading'
-  // El botón solo se apaga mientras se envía, hay un aviso que bloquea o se calcula la vista previa; un campo vacío se explica al pulsar.
+  // Los campos vacíos se explican al pulsar. Una recepción sin saldo pendiente nunca puede enviarse.
   const online = useOnlineStatus()
-  const submitDisabled = pending || blocked || previewLoading || !online
+  const receiptBlocked = receiving && (
+    missingOrder || overLimit || lookup.isFetching ||
+    (!demo && (previewState.kind !== 'ready' || preview.isFetching))
+  )
+  const submitDisabled = pending || blocked || previewLoading || !online || receiptBlocked
 
   function edit(change: () => void) {
     if (register.isError) register.reset()
@@ -196,7 +219,10 @@ export function MovementForm() {
           setIdempotencyKey(newIdempotencyKey())
           reset()
         },
-        onError: () => void preview.refetch(),
+        onError: (cause) => {
+          if (receiving && isApiError(cause) && cause.status === 409) void lookup.refetch()
+          void preview.refetch()
+        },
       },
     )
   }
@@ -223,16 +249,29 @@ export function MovementForm() {
         <MaterialPicker
           key={pickerKey}
           selected={material}
+          receiving={receiving && !demo}
           onSelect={(next) => edit(() => { setMaterial(next); setOrderId('') })}
           error={fields.materialCode ?? validation.error('material')}
-          valid={validation.valid('material')}
+          valid={!missingOrder && validation.valid('material')}
           onBlur={() => validation.touch('material')}
           disabled={pending}
         />
 
         <div className="pc-row">
           {type === 'RECEIPT' && (
-            <PurchaseOrderSelect id={ids.order} materialCode={material?.code ?? null} value={orderId} onChange={(next) => edit(() => setOrderId(next))} onBlur={() => validation.touch('orderId')} error={fields.purchaseOrderId ?? validation.error('orderId')} valid={validation.valid('orderId')} disabled={pending} />
+            <PurchaseOrderSelect
+              id={ids.order}
+              materialCode={material?.code ?? null}
+              orders={orders}
+              loading={loadingOrders}
+              onRetry={lookup.isError ? () => void lookup.refetch() : undefined}
+              value={orderId}
+              onChange={(next) => edit(() => setOrderId(next))}
+              onBlur={() => validation.touch('orderId')}
+              error={fields.purchaseOrderId ?? validation.error('orderId')}
+              valid={validation.valid('orderId')}
+              disabled={pending}
+            />
           )}
           {type === 'CONSUMPTION' && (
             <div className="pc-field">
@@ -263,10 +302,20 @@ export function MovementForm() {
               <FieldMessage id={`${ids.direction}-msg`} error={directionError} valid={validation.valid('direction')} />
             </div>
           )}
-          <QuantityField id={ids.quantity} label={COPY[type].quantity} value={quantityText} unit={unit} onChange={(next) => edit(() => setQuantityText(next))} onBlur={() => validation.touch('quantity')} error={fields.quantity ?? quantityIssue ?? validation.error('quantity')} valid={validation.valid('quantity')} disabled={pending} />
+          <QuantityField
+            id={ids.quantity}
+            label={COPY[type].quantity}
+            value={quantityText}
+            unit={unit}
+            onChange={(next) => edit(() => setQuantityText(next))}
+            onBlur={() => validation.touch('quantity')}
+            error={missingOrder ? undefined : fields.quantity ?? quantityIssue ?? validation.error('quantity')}
+            valid={!missingOrder && !blocked && validation.valid('quantity')}
+            disabled={pending || missingOrder}
+          />
         </div>
 
-        <EvidenceField value={evidence} onChange={setEvidence} uploadAvailable={demo} disabled={pending} />
+        {demo && <EvidenceField value={evidence} onChange={setEvidence} disabled={pending} />}
 
         <div className="pc-field">
           <label htmlFor={ids.note}>{COPY[type].note}</label>

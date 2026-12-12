@@ -5,7 +5,7 @@ import { formatMovementNumber, formatMovementQuantity } from './format'
 import type { MovementPreview } from './types'
 
 export type PreviewState =
-  | { kind: 'idle' }
+  | { kind: 'idle'; hint?: string }
   | { kind: 'loading' }
   | { kind: 'unavailable' }
   | { kind: 'error'; onRetry: () => void }
@@ -31,7 +31,7 @@ export function BalancePreview({ state }: { state: PreviewState }) {
     <section className="pc-preview" aria-labelledby="pc-preview-title" aria-live="polite">
       <p id="pc-preview-title" className="pc-preview__eyebrow">Saldo resultante · vista previa</p>
 
-      {state.kind === 'idle' && <p className="pc-preview__empty">Elige un material y una cantidad para ver el saldo.</p>}
+      {state.kind === 'idle' && <p className="pc-preview__empty">{state.hint ?? 'Elige un material y una cantidad para ver el saldo.'}</p>}
 
       {state.kind === 'loading' && (
         <div className="pc-preview__body" aria-busy="true">
@@ -48,7 +48,7 @@ export function BalancePreview({ state }: { state: PreviewState }) {
 
       {state.kind === 'error' && (
         <div className="pc-preview__empty">
-          <p>No pudimos calcular el saldo. Se confirma al registrar.</p>
+          <p>No pudimos calcular el saldo. Vuelve a intentarlo.</p>
           <button type="button" className="btn-secondary pc-preview__retry" onClick={state.onRetry}>Reintentar</button>
         </div>
       )}

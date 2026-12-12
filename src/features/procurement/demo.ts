@@ -104,6 +104,11 @@ function openOrdersFor(code: string): BoardItem[] {
     .columns.filter((column) => column.stage === 'IN_TRANSIT' || column.stage === 'TO_RECEIVE')
     .flatMap((column) => column.items)
     .filter((item) => item.materialCode === code)
+    .map((item) => ({
+      ...item,
+      quantity: item.quantity - (ALREADY_RECEIVED[item.id] ?? 0) - ledger.receivedFor(item.id),
+    }))
+    .filter((item) => item.quantity > 0)
 }
 
 function locationFor(code: string, order: BoardItem | undefined): string {
@@ -142,8 +147,8 @@ function compute(draft: MovementDraft): Computation {
     order = openOrdersFor(draft.materialCode).find((item) => item.id === draft.purchaseOrderId)
     if (!order) throw fieldError({ purchaseOrderId: 'Elige una orden por recibir de este material' })
     if (material.inTransitRef === order.id) transitDelta = -Math.min(draft.quantity, material.inTransit)
-    const remaining = order.quantity - (ALREADY_RECEIVED[order.id] ?? 0) - ledger.receivedFor(order.id)
-    if (draft.quantity >= remaining) closesOrder = order.id
+    if (draft.quantity > order.quantity) throw fieldError({ quantity: 'La cantidad supera el pendiente de la orden.' })
+    if (draft.quantity === order.quantity) closesOrder = order.id
     else partial = true
   } else if (draft.type === 'CONSUMPTION') {
     signed = -draft.quantity

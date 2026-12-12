@@ -61,7 +61,6 @@ function MovementsSection({ canRegister }: { canRegister: boolean }) {
     <section className="card pc-movements" aria-labelledby="pc-movements-title">
       <header className="pc-movements__head">
         <h2 id="pc-movements-title">Últimos movimientos</h2>
-        <span className="pc-audit" title="Disponible cuando Core publique la auditoría">Auditoría completa →</span>
       </header>
 
       {stale && (

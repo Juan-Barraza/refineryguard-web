@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { apiGet, apiPost } from '../../shared/api/client'
+import { rawMaterial, pending } from '../../shared/api/catalog'
+import { movements, preview, register } from '../../shared/api/operations'
 import { isApiError } from '../../shared/errors/ApiError'
 import { useSession } from '../auth/session'
 import { newIdempotencyKey } from '../purchase-orders/hooks'
@@ -21,6 +22,37 @@ function retryOnce(failureCount: number, error: unknown): boolean {
 
 export { newIdempotencyKey }
 
+export interface ReceivableOrder {
+  id: string
+  supplierName: string
+  quantity: number
+  unit: string
+}
+
+// El detalle de Core ya filtra las líneas abiertas del material. Una opción por OC.
+export function useReceivableOrders(code: string | null) {
+  const { session } = useSession()
+  const mode = session?.mode
+  return useQuery<ReceivableOrder[]>({
+    queryKey: ['purchase-orders', mode, 'receivable', code],
+    enabled: Boolean(mode && code),
+    staleTime: 0,
+    retry: retryOnce,
+    retryDelay: 800,
+    queryFn: async ({ signal }) => {
+      if (!code) return []
+      if (mode === 'demo') return procurementDemo.openOrdersFor(code)
+      const material = await rawMaterial(code, signal)
+      return material.open_orders.map((order) => ({
+        id: order.id,
+        supplierName: order.supplier_id,
+        quantity: pending(order),
+        unit: material.unit,
+      })).filter((order) => order.quantity > 0)
+    },
+  })
+}
+
 export function useMovements(page: number) {
   const { session } = useSession()
   const mode = session?.mode
@@ -31,8 +63,11 @@ export function useMovements(page: number) {
     retryDelay: 800,
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
-      if (mode === 'demo') { await demoLatency(); return { data: procurementDemo.list(page, MOVEMENTS_PAGE_SIZE), isDemo: true } }
-      return { data: await apiGet<MovementPage>(`/inventory/movements?page=${page}&pageSize=${MOVEMENTS_PAGE_SIZE}`, signal), isDemo: false }
+      if (mode === 'demo') {
+        await demoLatency()
+        return { data: procurementDemo.list(page, MOVEMENTS_PAGE_SIZE), isDemo: true }
+      }
+      return { data: await movements(page, MOVEMENTS_PAGE_SIZE, signal), isDemo: false }
     },
   })
 }
@@ -71,33 +106,17 @@ export function useMovementPreview(draft: MovementDraft | null, delay = PREVIEW_
   const query = useQuery<DemoResult<MovementPreview | null>>({
     queryKey: ['movement-preview', mode, settled.key],
     enabled: Boolean(mode) && settledDraft !== null,
-    retry: (failureCount, error) => !(isApiError(error) && [401, 403, 404, 405, 409, 422, 501].includes(error.status)) && failureCount < 1,
+    retry: (failureCount, error) =>
+      !(isApiError(error) && [401, 403, 404, 405, 409, 422, 501].includes(error.status)) && failureCount < 1,
     retryDelay: 800,
     staleTime: 0,
     queryFn: async ({ signal }) => {
       if (!settledDraft) return { data: null, isDemo: mode === 'demo' }
       if (mode === 'demo') return { data: procurementDemo.preview(settledDraft), isDemo: true }
-      try {
-        return { data: await apiPost<MovementPreview>('/inventory/movements/preview', toPayload(settledDraft), signal), isDemo: false }
-      } catch (error) {
-        if (isApiError(error) && [404, 405, 501].includes(error.status)) return { data: null, isDemo: false }
-        throw error
-      }
+      return { data: await preview(settledDraft, signal), isDemo: false }
     },
   })
   return { ...query, waiting, active: rawKey !== null }
-}
-
-function toPayload(draft: MovementDraft) {
-  return {
-    type: draft.type,
-    materialCode: draft.materialCode,
-    purchaseOrderId: draft.purchaseOrderId,
-    workOrder: draft.workOrder,
-    direction: draft.direction,
-    quantity: draft.quantity,
-    note: draft.note,
-  }
 }
 
 export interface RegisterVariables {
@@ -109,7 +128,17 @@ export interface RegisterVariables {
 }
 
 function invalidateAfterMovement(queryClient: ReturnType<typeof useQueryClient>) {
-  for (const key of ['movements', 'movement-preview', 'materials', 'material', 'purchase-orders', 'purchase-order', 'suppliers']) {
+  for (const key of [
+    'plans',
+    'dashboard',
+    'movements',
+    'movement-preview',
+    'materials',
+    'material',
+    'purchase-orders',
+    'purchase-order',
+    'suppliers',
+  ]) {
     void queryClient.invalidateQueries({ queryKey: [key] })
   }
 }
@@ -119,6 +148,7 @@ export function useRegisterMovement() {
   const { session } = useSession()
   const queryClient = useQueryClient()
   const mode = session?.mode
+  const attempt = useRef<{ key: string; at: string }>()
   const inFlight = useRef(false)
 
   return useMutation<Movement, Error, RegisterVariables>({
@@ -130,7 +160,9 @@ export function useRegisterMovement() {
           if (!session) throw new Error('Sin sesión')
           return procurementDemo.register(draft, session.role, session.name, evidence)
         }
-        return await apiPost<Movement>('/inventory/movements', toPayload(draft), undefined, { 'Idempotency-Key': idempotencyKey })
+        if (attempt.current?.key !== idempotencyKey)
+          attempt.current = { key: idempotencyKey, at: new Date().toISOString() }
+        return await register(draft, idempotencyKey, attempt.current.at)
       } finally {
         inFlight.current = false
       }
