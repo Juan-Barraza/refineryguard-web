@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:aws": "vite --mode aws",
+    "preview:aws": "vite preview --mode aws",
+    "test:aws": "node tests/integration/aws.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest",

@@ -23,6 +23,23 @@ Abre [PrevIA](http://localhost:5173/login) y pulsa **Iniciar sesión**. Los ocho
 
 Para apuntar a otra instalación local define `CORE_PROXY_TARGET=http://127.0.0.1:8088` en `.env.local` y reinicia Vite. El servidor conserva el Host del navegador. No hace falta configurar CORS en el entorno local.
 
+### Conectar el frontend local al Core de AWS
+
+Desde la carpeta del frontend, con Node 22 y las dependencias instaladas, ejecuta
+
+```sh
+npm run dev:aws
+```
+
+Abre [PrevIA con AWS](http://127.0.0.1:5174/login). Para el backend local usa `npm run dev` y [PrevIA local](http://localhost:5173/login). El entorno AWS escucha solo en 127.0.0.1 y usa el puerto fijo 5174. Si el puerto está ocupado, detén la instancia anterior. Sal de cualquier sesión demo antes de probar el login de Core.
+
+**El entorno de AWS escribe en la base compartida del hackatón.** El balanceador actual usa HTTP. La conexión desde Vite a AWS viaja sin cifrar. Utiliza únicamente datos sintéticos y cuentas desechables. Evita contraseñas reutilizadas, tokens de importación y datos privados hasta habilitar HTTPS.
+
+- El destino predeterminado está en [config/aws.json](config/aws.json). Comprueba [la disponibilidad del Core](http://refineryguard-1296187175.us-east-1.elb.amazonaws.com/readyz). Si cambia el balanceador, configura `CORE_AWS_ORIGIN` en `.env.aws.local` con el origen completo sin barra final y reinicia Vite. Este modo ignora `CORE_PROXY_TARGET`.
+- El navegador accede a `/api/v1/` en el propio frontend. Vite traduce el origen local exacto al del balanceador y mantiene la cookie de AWS separada como `rg_aws_session`. Core valida la sesión, el rol y el token CSRF. Analytics sigue siendo privado.
+- Para comprobar la integración sin escribir datos, ejecuta `npm run test:aws`. Verifica el aislamiento de cookies con un servidor temporal y prueba las rutas protegidas a través de Vite. Una consulta sin sesión debe devolver 401. El login vacío debe devolver 422. Un 403 de origen o un 405 de ruta indican un problema de integración.
+- Para probar la compilación con el mismo proxy, detén el servidor de desarrollo de AWS y ejecuta `npm run build` y `npm run preview:aws`. El proxy solo está disponible en Vite. Consulta la sección de Vercel antes de publicar.
+
 ### Recorrido de prueba
 
 1. Con ADIN, abre Recomendaciones y pulsa **Ejecutar análisis**. Se envía el catálogo del reto de hasta 100 materiales con horizonte de 12 meses, 50 iteraciones y semilla 42. En Simulaciones consulta el último trabajo de tu usuario.
@@ -66,4 +83,10 @@ El `Dockerfile` compila la aplicación y la sirve con nginx. Esa imagen no reenv
 
 ### Publicación en Vercel
 
-Compila con `npm run build` y sirve `dist`. El proxy de desarrollo no forma parte de esa carpeta. Antes de publicar, actualiza Core a la misma versión, verifica su disponibilidad y configura un proxy HTTPS de mismo origen para `/api/v1/*` antes del fallback de React Router a `/index.html`. Configura `AUTH_WEB_ORIGIN` en Core con el origen exacto de la web y usa cookie segura. No publiques la ruta interna de Analytics. Comprueba login, recarga y logout sobre el dominio definitivo.
+Importa el repositorio web con la raíz en la carpeta que contiene `vercel.json` y `package.json`. Incluye `config/aws.json` en el despliegue porque Vite lo importa al compilar. Vercel ejecuta `npm run build` y sirve `dist`.
+
+La primera regla de `vercel.json` reenvía `/api/v1/*` a Core. La segunda permite abrir rutas de React directamente. Si cambia el balanceador, actualiza también `config/aws.json`. El tramo Vercel–ALB usa HTTP sin cifrar, por lo que esta configuración es solo para la demo con datos ficticios.
+
+En Terraform de Core, configura `web_origin` con el origen HTTPS exacto de producción de Vercel, sin barra final ni ruta. Revisa el plan y aplica el cambio para que Core acepte el origen en login y escrituras. Las URL temporales de preview tienen un origen distinto.
+
+En el dominio publicado, comprueba que `/api/v1/me` sin sesión devuelve 401 en JSON. Inicia sesión, abre un detalle de material, recarga la página y cierra sesión.
