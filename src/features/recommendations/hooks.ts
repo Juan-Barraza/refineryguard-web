@@ -5,7 +5,8 @@ import { useToast } from '../../shared/components/Toast'
 import { useSession } from '../auth/session'
 import { isApiError } from '../../shared/errors/ApiError'
 import { demoStore } from './demo'
-import { toApiQuery } from './filters'
+import { recommendation, recPage, catalog } from '../../shared/api/catalog'
+import { keyHeader } from '../../shared/api/client'
 import type {
   ActionPayload,
   AnalysisJob,
@@ -35,8 +36,11 @@ export function useRecommendations(query: RecommendationQuery) {
     retryDelay: 800,
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
-      if (mode === 'demo') { await demoLatency(); return { data: demoStore.list(query), isDemo: true } }
-      return { data: await apiGet<RecommendationPage>(`/recommendations?${toApiQuery(query)}`, signal), isDemo: false }
+      if (mode === 'demo') {
+        await demoLatency()
+        return { data: demoStore.list(query), isDemo: true }
+      }
+      return { data: await recPage(query, signal), isDemo: false }
     },
   })
 }
@@ -50,8 +54,11 @@ export function useRecommendation(id: string) {
     retry: retryOnce,
     retryDelay: 800,
     queryFn: async ({ signal }) => {
-      if (mode === 'demo') { await demoLatency(); return { data: demoStore.get(id), isDemo: true } }
-      return { data: await apiGet<RecommendationDetail>(`/recommendations/${encodeURIComponent(id)}`, signal), isDemo: false }
+      if (mode === 'demo') {
+        await demoLatency()
+        return { data: demoStore.get(id), isDemo: true }
+      }
+      return { data: await recommendation(id, signal), isDemo: false }
     },
   })
 }
@@ -77,7 +84,11 @@ export function useRecommendationAction(id: string) {
           if (!session) throw new Error('Sin sesión')
           return demoStore.act(id, kind, payload, { name: session.name, role: session.role })
         }
-        return await apiPost<RecommendationDetail>(`/recommendations/${encodeURIComponent(id)}/${kind}`, payload)
+        await apiPost(`/recommendations/${encodeURIComponent(id)}/${kind}`, {
+          reason: payload.reason,
+          expected_version: payload.version,
+        })
+        return recommendation(id)
       } finally {
         inFlight.current = false
       }
@@ -87,7 +98,12 @@ export function useRecommendationAction(id: string) {
         data: detail,
         isDemo: mode === 'demo',
       })
-      void queryClient.invalidateQueries({ queryKey: ['recommendations'] })
+      void queryClient.invalidateQueries({
+        predicate: (q) =>
+          ['recommendations', 'materials', 'material', 'dashboard', 'simulation-latest'].includes(
+            String(q.queryKey[0]),
+          ),
+      })
     },
   })
 }
@@ -100,8 +116,14 @@ export function useUndoRecommendation(id: string) {
   return useCallback(() => {
     if (mode !== 'demo') return
     const detail = demoStore.undo(id)
-    queryClient.setQueryData<DemoResult<RecommendationDetail>>(['recommendation', mode, id], { data: detail, isDemo: true })
-    void queryClient.invalidateQueries({ queryKey: ['recommendations'] })
+    queryClient.setQueryData<DemoResult<RecommendationDetail>>(['recommendation', mode, id], {
+      data: detail,
+      isDemo: true,
+    })
+    void queryClient.invalidateQueries({
+      predicate: (q) =>
+        ['recommendations', 'materials', 'material', 'dashboard', 'simulation-latest'].includes(String(q.queryKey[0])),
+    })
   }, [mode, id, queryClient])
 }
 
@@ -122,18 +144,30 @@ export function useAnalysisJob() {
   const [startFailed, setStartFailed] = useState(false)
   const handled = useRef<string | null>(null)
 
+  const pendingKey = useRef<Record<string, string>>()
   const start = useMutation<{ jobId: string }, Error>({
     mutationFn: async () => {
       if (mode === 'demo') return demoStore.startAnalysis()
-      const response = await apiPost<{ job_id?: string; jobId?: string }>('/analyses', {})
-      return { jobId: response.jobId ?? response.job_id ?? '' }
+      const material_codes = (await catalog()).map((m) => m.code)
+      pendingKey.current ??= keyHeader()
+      const response = await apiPost<{ job_id: string }>(
+        '/analyses',
+        { material_codes, horizon_months: 12, iterations: 50, seed: 42, mode: 'OPERATING' },
+        undefined,
+        pendingKey.current,
+      )
+      return { jobId: response.job_id }
     },
     onMutate: () => setStartFailed(false),
     onSuccess: ({ jobId: id }) => {
+      pendingKey.current = undefined
       handled.current = null
       setJobId(id)
     },
-    onError: () => setStartFailed(true),
+    onError: (error) => {
+      if (isApiError(error) && error.status >= 400 && error.status < 500) pendingKey.current = undefined
+      setStartFailed(true)
+    },
   })
 
   const job = useQuery<AnalysisJob>({
@@ -142,7 +176,18 @@ export function useAnalysisJob() {
     refetchInterval: (query) => (query.state.data?.status === 'RUNNING' ? POLL_MS : false),
     queryFn: async ({ signal }) => {
       if (mode === 'demo') return demoStore.getJob(jobId!)
-      return apiGet<AnalysisJob>(`/jobs/${encodeURIComponent(jobId!)}`, signal)
+      const j = await apiGet<{
+        job_id: string
+        status: 'QUEUED' | AnalysisJob['status']
+        parameters: { count: number; horizon_months: number }
+      }>('/jobs/' + encodeURIComponent(jobId!), signal)
+      return {
+        id: j.job_id,
+        status: j.status === 'QUEUED' ? 'RUNNING' : j.status,
+        materials: j.parameters.count,
+        months: j.parameters.horizon_months,
+        progress: null,
+      }
     },
   })
 
@@ -150,7 +195,10 @@ export function useAnalysisJob() {
   useEffect(() => {
     if (!jobId || status !== 'SUCCEEDED' || handled.current === jobId) return
     handled.current = jobId
-    void queryClient.invalidateQueries({ queryKey: ['recommendations'] })
+    void queryClient.invalidateQueries({
+      predicate: (q) =>
+        ['recommendations', 'materials', 'material', 'dashboard', 'simulation-latest'].includes(String(q.queryKey[0])),
+    })
     show({ message: 'Análisis terminado. Recomendaciones actualizadas.' })
     setJobId(null)
   }, [jobId, status, queryClient, show])
@@ -161,9 +209,13 @@ export function useAnalysisJob() {
 
   const run = useCallback(() => {
     if (start.isPending || phase === 'running') return
+    if (jobId && job.isError) {
+      void job.refetch()
+      return
+    }
     setJobId(null)
     start.mutate()
-  }, [start, phase])
+  }, [start, phase, jobId, job])
 
   return {
     phase,

@@ -6,7 +6,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useSession } from '../auth/session'
+import { canVisit, useSession } from '../auth/session'
 import { useMaterials } from '../materials/hooks'
 import type { MaterialListItem } from '../materials/types'
 import { APP_SCREENS, filterScreens, type ScreenItem } from './screens'
@@ -160,8 +160,8 @@ export function useCommandSearch(onNavigateClose: () => void) {
   )
 
   const screens = useMemo(
-    () => filterScreens(APP_SCREENS, trimmedQuery, session?.role),
-    [trimmedQuery, session?.role],
+    () => filterScreens(APP_SCREENS.filter(screen=>canVisit(session,screen.route)), trimmedQuery, session?.role),
+    [trimmedQuery, session],
   )
 
   const materials = useMemo(

@@ -99,6 +99,9 @@ export function MaterialDetailPage() {
       </div>
 
       <DemandForecastChart material={material} />
+      {material.indicators && (material.indicators.forecast || material.indicators.risk != null) && (
+        <p className="card detail-card">Demanda mensual estimada · {material.indicators.forecast?.monthly_mean ?? '—'} {material.unit} · Riesgo de faltante · {material.indicators.risk == null ? '—' : (100*material.indicators.risk).toFixed(1)+'%'}</p>
+      )}
 
       <div className="mat-panels">
         <LeadTimePanel leadTime={material.leadTime} />

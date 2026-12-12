@@ -5,7 +5,7 @@
  * Fechas civiles: ISO "YYYY-MM-DD". Timestamps: ISO con zona.
  */
 
-export type PurchaseOrderStatus = 'ON_TIME' | 'DUE_TODAY' | 'LATE' | 'AT_RISK' | 'ARRIVING_TODAY' | 'PARTIAL'
+export type PurchaseOrderStatus = 'CANCELLED' | 'RECEIVED' | 'ON_TIME' | 'DUE_TODAY' | 'LATE' | 'AT_RISK' | 'ARRIVING_TODAY' | 'PARTIAL'
 export type PurchaseOrderStage = 'ISSUED' | 'MANUFACTURING' | 'IN_TRANSIT' | 'TO_RECEIVE'
 export type MilestoneState = 'DONE' | 'OVERDUE' | 'PENDING' | 'SKIPPED'
 /** Qué significa la fecha del hito: hecha, vencida, estimada o ETA final. */
@@ -20,6 +20,7 @@ export interface Milestone {
 }
 
 export interface PurchaseOrderDetail {
+  core?: import('../../shared/api/catalog').Order
   id: string
   supplierName: string
   materialCode: string

@@ -314,3 +314,6 @@
     font-size: 13px;
   }
 }
+
+.login__credentials { display: grid; gap: .6rem; width: 100%; }
+.login__credentials input { min-width: 0; padding: .7rem 1rem; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .7rem; }

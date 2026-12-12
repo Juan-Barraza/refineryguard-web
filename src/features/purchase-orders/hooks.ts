@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useRef } from 'react'
-import { apiGet, apiPost } from '../../shared/api/client'
-import { isApiError } from '../../shared/errors/ApiError'
+import { order, board } from '../../shared/api/operations'
+import { isApiError, ApiError } from '../../shared/errors/ApiError'
 import { useSession } from '../auth/session'
 import type { DemoResult } from '../recommendations/types'
 import { purchaseOrdersDemo } from './demo'
@@ -25,7 +25,7 @@ export function usePurchaseOrder(id: string) {
     retryDelay: 800,
     queryFn: async ({ signal }) => {
       if (mode === 'demo') { await demoLatency(); return { data: purchaseOrdersDemo.get(id), isDemo: true } }
-      return { data: await apiGet<PurchaseOrderDetail>(`/purchase-orders/${encodeURIComponent(id)}`, signal), isDemo: false }
+      return { data: await order(id,signal), isDemo: false }
     },
   })
 }
@@ -41,7 +41,7 @@ export function usePurchaseOrders() {
     retryDelay: 800,
     queryFn: async ({ signal }) => {
       if (mode === 'demo') { await demoLatency(); return { data: purchaseOrdersDemo.board(), isDemo: true } }
-      return { data: await apiGet<PurchaseOrderBoard>('/purchase-orders', signal), isDemo: false }
+      return { data: await board(signal), isDemo: false }
     },
   })
 }
@@ -67,12 +67,7 @@ export function useOrderEvent(id: string) {
           if (!session) throw new Error('Sin sesión')
           return purchaseOrdersDemo.act(id, kind, reason, session.role)
         }
-        return await apiPost<PurchaseOrderDetail>(
-          `/purchase-orders/${encodeURIComponent(id)}/events`,
-          { kind, reason },
-          undefined,
-          { 'Idempotency-Key': idempotencyKey },
-        )
+        throw new ApiError(422,'Esta gestión requiere el flujo de eventos de Core.')
       } finally {
         inFlight.current = false
       }

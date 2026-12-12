@@ -1,3 +1,4 @@
+import { NextDecision } from '../operations/CoreActions'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Skeleton } from '../../shared/components/Skeleton'
@@ -107,7 +108,7 @@ export function RecommendationDetailPage() {
         <nav aria-label="Ruta" className="breadcrumb">
           <Link to={`/recommendations${backSearch}`}>Recomendaciones</Link>
           <span aria-hidden="true">/</span>
-          <span className="breadcrumb__current" aria-current="page">{detail.id} · versión {detail.version}</span>
+          <span className="breadcrumb__current" aria-current="page">{detail.id} · versión {detail.version}{detail.coreStatus && " · "+detail.coreStatus}</span>
         </nav>
         <h1>{detail.title}</h1>
         <p className="detail-hero__sub">
@@ -130,6 +131,7 @@ export function RecommendationDetailPage() {
         <ApprovalFlow steps={detail.flow} version={detail.version} />
       </div>
 
+      <NextDecision detail={detail} />
       <StockProjectionChart projection={detail.projection} />
 
       {data.isDemo && canAct && <DemoControls show={['conflict']} />}

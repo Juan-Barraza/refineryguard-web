@@ -1,7 +1,8 @@
+import { apiPatch } from '../../shared/api/client'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useRef } from 'react'
-import { apiGet, apiPost } from '../../shared/api/client'
-import { isApiError } from '../../shared/errors/ApiError'
+import { calendar, plan, impact } from '../../shared/api/operations'
+import { isApiError, ApiError } from '../../shared/errors/ApiError'
 import { useSession } from '../auth/session'
 import type { DemoResult } from '../recommendations/types'
 import { maintenanceDemo } from './demo'
@@ -26,8 +27,11 @@ export function usePlans(from: string, to: string) {
     retryDelay: 800,
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
-      if (mode === 'demo') { await demoLatency(); return { data: maintenanceDemo.calendar(from, to), isDemo: true } }
-      return { data: await apiGet<PlanCalendar>(`/plans?from=${from}&to=${to}`, signal), isDemo: false }
+      if (mode === 'demo') {
+        await demoLatency()
+        return { data: maintenanceDemo.calendar(from, to), isDemo: true }
+      }
+      return { data: await calendar(from, to, signal), isDemo: false }
     },
   })
 }
@@ -41,8 +45,11 @@ export function usePlan(id: string | null) {
     retry: retryOnce,
     retryDelay: 800,
     queryFn: async ({ signal }) => {
-      if (mode === 'demo') { await demoLatency(); return { data: maintenanceDemo.get(id!), isDemo: true } }
-      return { data: await apiGet<PlanDetail>(`/plans/${encodeURIComponent(id!)}`, signal), isDemo: false }
+      if (mode === 'demo') {
+        await demoLatency()
+        return { data: maintenanceDemo.get(id!), isDemo: true }
+      }
+      return { data: await plan(id!, signal), isDemo: false }
     },
   })
 }
@@ -57,8 +64,11 @@ export function useCancellationImpact(id: string | null, enabled: boolean) {
     retry: retryOnce,
     retryDelay: 800,
     queryFn: async ({ signal }) => {
-      if (mode === 'demo') { await demoLatency(); return { data: maintenanceDemo.impact(id!), isDemo: true } }
-      return { data: await apiGet<CancellationImpact>(`/plans/${encodeURIComponent(id!)}/cancellation-impact`, signal), isDemo: false }
+      if (mode === 'demo') {
+        await demoLatency()
+        return { data: maintenanceDemo.impact(id!), isDemo: true }
+      }
+      return { data: await impact(id!, signal), isDemo: false }
     },
   })
 }
@@ -69,7 +79,9 @@ interface CancelVariables extends CancelPlanPayload {
 }
 
 function invalidatePlans(queryClient: ReturnType<typeof useQueryClient>) {
-  void queryClient.invalidateQueries({ queryKey: ['plans'] })
+  void queryClient.invalidateQueries({
+    predicate: (q) => ['plans', 'reservations', 'dashboard', 'materials', 'material'].includes(String(q.queryKey[0])),
+  })
   void queryClient.invalidateQueries({ queryKey: ['plan'] })
   void queryClient.invalidateQueries({ queryKey: ['plan-impact'] })
 }
@@ -90,7 +102,14 @@ export function useCancelPlan(id: string) {
           if (!session) throw new Error('Sin sesión')
           return maintenanceDemo.cancel(id, reason, session.role)
         }
-        return await apiPost<PlanDetail>(`/plans/${encodeURIComponent(id)}/cancel`, { reason }, undefined, { 'Idempotency-Key': idempotencyKey })
+        const current = queryClient.getQueryData<DemoResult<PlanDetail>>(['plan', mode, id])?.data
+        if (!current?.version) throw new ApiError(409)
+        await apiPatch('/plans/' + encodeURIComponent(id), {
+          status: 'CANCELLED',
+          expected_version: current.version,
+          reason,
+        })
+        return plan(id)
       } finally {
         inFlight.current = false
       }

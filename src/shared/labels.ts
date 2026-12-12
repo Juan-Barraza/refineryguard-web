@@ -32,6 +32,7 @@ export const ORDER_STATUS_LABEL = {
 } as const
 
 export const PO_STATUS_LABEL = {
+  RECEIVED: 'Recibida', CANCELLED: 'Cancelada',
   ON_TIME: 'A tiempo',
   DUE_TODAY: 'Vence hoy',
   LATE: 'Retrasada',
@@ -68,6 +69,7 @@ export const MOVEMENT_TYPE_LABEL = {
 } as const
 
 export const PLAN_STATUS_LABEL = {
+  EXECUTED: 'Ejecutado',
   COVERED: 'Cubierto',
   COVERED_BY_TRANSIT: 'Cubierto con tránsito',
   AT_RISK: 'En riesgo',

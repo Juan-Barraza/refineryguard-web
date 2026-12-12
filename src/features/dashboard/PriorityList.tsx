@@ -5,13 +5,14 @@ import { ACTION_LABEL, RISK_META } from '../../shared/labels'
 import type { PriorityItem } from './types'
 
 interface Props {
+  readRecommendations?:boolean
   items: PriorityItem[]
   totalCritical: number
   /** Fecha de corte (timestamp) para marcar "Hoy". */
   asOf: string
 }
 
-export function PriorityList({ items, totalCritical, asOf }: Props) {
+export function PriorityList({ items, totalCritical, asOf, readRecommendations=true }: Props) {
   const today = bogotaCivilDate(asOf)
 
   return (
@@ -22,13 +23,13 @@ export function PriorityList({ items, totalCritical, asOf }: Props) {
     >
       <header className="panel__head">
         <h2 id="priorities-title">Prioridades de hoy</h2>
-        <Link to="/recommendations" className="panel__link">
+        {readRecommendations&&<Link to="/recommendations" className="panel__link">
           Ver las {totalCritical} →
-        </Link>
+        </Link>}
       </header>
 
       {items.length === 0 ? (
-        <p className="panel__empty">No hay prioridades pendientes para hoy.</p>
+        <p className="panel__empty">{readRecommendations?'No hay prioridades pendientes para hoy.':'Tu rol permite consultar el inventario en Materiales.'}</p>
       ) : (
         <ul className="priorities">
           {items.map((item) => {

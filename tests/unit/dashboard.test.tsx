@@ -20,14 +20,14 @@ describe('login y dashboard (modo demo)', () => {
 
   it('redirige al login sin sesión', async () => {
     renderApp('/dashboard')
-    expect(await screen.findByRole('button', { name: /continuar con sso corporativo/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /iniciar sesión/i })).toBeInTheDocument()
   })
 
   it('entra en modo demo y muestra el dashboard sin la insignia de modo demo en la barra superior', async () => {
     const user = userEvent.setup()
     renderApp('/login')
 
-    await user.click(screen.getByRole('button', { name: /ADIN/ }))
+    await user.click(await screen.findByRole('button', { name: /ADIN/ }))
 
     expect(await screen.findByRole('heading', { name: 'Prioridades del día' })).toBeInTheDocument()
     expect(screen.queryByText(/modo demo · datos de ejemplo/i)).not.toBeInTheDocument()
@@ -54,7 +54,7 @@ describe('login y dashboard (modo demo)', () => {
   it('el enlace de la marca tiene nombre accesible «PrevIA»', async () => {
     const user = userEvent.setup()
     renderApp('/login')
-    await user.click(screen.getByRole('button', { name: /ADIN/ }))
+    await user.click(await screen.findByRole('button', { name: /ADIN/ }))
     await screen.findByRole('heading', { name: 'Prioridades del día' })
     const nav = screen.getByRole('navigation', { name: 'Principal' })
     expect(within(nav).getByRole('link', { name: 'PrevIA' })).toHaveAttribute('href', '/dashboard')
@@ -63,7 +63,7 @@ describe('login y dashboard (modo demo)', () => {
   it('muestra N/A cuando no hay demanda', async () => {
     const user = userEvent.setup()
     renderApp('/login')
-    await user.click(screen.getByRole('button', { name: /ADIN/ }))
+    await user.click(await screen.findByRole('button', { name: /ADIN/ }))
     const chip = (await screen.findByText(/sin demanda/i)).closest('li')!
     expect(chip).toHaveTextContent('N/A')
   })
@@ -71,7 +71,7 @@ describe('login y dashboard (modo demo)', () => {
   it('compacta el encabezado en una fila y simplifica leyendas sin «Tipos de dato»', async () => {
     const user = userEvent.setup()
     renderApp('/login')
-    await user.click(screen.getByRole('button', { name: /ADIN/ }))
+    await user.click(await screen.findByRole('button', { name: /ADIN/ }))
 
     const heading = await screen.findByRole('heading', { name: 'Prioridades del día' })
     const header = heading.closest('header')!
@@ -89,7 +89,7 @@ describe('login y dashboard (modo demo)', () => {
   it('renderiza Mapa de riesgo tipo heatmap con enlaces filtrados y sin insignia B > A > C', async () => {
     const user = userEvent.setup()
     renderApp('/login')
-    await user.click(screen.getByRole('button', { name: /ADIN/ }))
+    await user.click(await screen.findByRole('button', { name: /ADIN/ }))
     await screen.findByRole('heading', { name: 'Prioridades del día' })
 
     expect(screen.queryByText(/b\s*>\s*a\s*>\s*c/i)).not.toBeInTheDocument()
@@ -108,7 +108,7 @@ describe('login y dashboard (modo demo)', () => {
   it('mejora Prioridades de hoy con barra lateral de riesgo, fechas legibles y enlace al material', async () => {
     const user = userEvent.setup()
     renderApp('/login')
-    await user.click(screen.getByRole('button', { name: /ADIN/ }))
+    await user.click(await screen.findByRole('button', { name: /ADIN/ }))
     await screen.findByRole('heading', { name: 'Prioridades del día' })
 
     const prioritiesPanel = screen.getByRole('heading', { name: 'Prioridades de hoy' }).closest('section')!
@@ -137,7 +137,7 @@ describe('login y dashboard (modo demo)', () => {
     try {
       const user = userEvent.setup()
       renderApp('/login')
-      await user.click(screen.getByRole('button', { name: /ADIN/ }))
+      await user.click(await screen.findByRole('button', { name: /ADIN/ }))
       await screen.findByRole('heading', { name: 'Prioridades del día' })
       expect(screen.getByText(/\$48\.230/)).toBeInTheDocument()
       expect(screen.getByText(/91\s*%/)).toBeInTheDocument()

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { apiGet } from '../../shared/api/client'
+import { dashboard } from '../../shared/api/catalog'
 import { useSession } from '../auth/session'
 import { demoDashboard } from './demo'
 import type { DashboardDto, DashboardResult } from './types'
@@ -15,7 +15,7 @@ export function useDashboard() {
     enabled: Boolean(mode),
     queryFn: async ({ signal }) => {
       if (mode === 'demo') { await demoLatency(); return { data: demoDashboard, isDemo: true } }
-      return { data: await apiGet<DashboardDto>('/dashboard', signal), isDemo: false }
+      return { data: await dashboard(Boolean(session?.permissions?.includes('recommendations:read')), signal), isDemo: false }
     },
   })
 }

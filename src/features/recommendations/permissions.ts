@@ -24,7 +24,7 @@ export function recommendationPermissions(role: Role, status: RecommendationStat
         : NONE
     case 'ADIN':
       // Planeación rechaza o aprueba; aprobar solo cuando ya fue validada. No valida.
-      if (status === 'VALIDATED') return { validate: 'hidden', approve: 'enabled', reject: 'enabled' }
+      if (status === 'VALIDATED' || status === 'IN_REVIEW') return { validate: 'hidden', approve: 'enabled', reject: 'enabled' }
       if (status === 'PENDING_VALIDATION') return { validate: 'hidden', approve: 'blocked', reject: 'enabled' }
       return NONE
     default:

@@ -1,3 +1,4 @@
+import { Workbook } from '../operations/CoreActions'
 import { useEffect, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Pagination } from '../../shared/components/Pagination'
@@ -158,6 +159,7 @@ export function MaterialsPage() {
         )}
       </div>
 
+      <Workbook />
       <DemoDataToggle />
       <p className="sr-only" aria-live="polite">{`${formatInteger(page.total)} materiales`}</p>
     </div>

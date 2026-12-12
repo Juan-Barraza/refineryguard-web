@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { AssistantPanel } from '../../features/assistant/AssistantPanel'
 import { AssistantProvider } from '../../features/assistant/AssistantProvider'
 import { GlassDock } from '../../features/assistant/GlassDock'
-import { useSession } from '../../features/auth/session'
+import { canVisit, useSession } from '../../features/auth/session'
 import {
   CommandSearch,
   CommandSearchProvider,
@@ -75,7 +75,7 @@ function StatusPill({ tone, children }: { tone: 'ok' | 'demo' | 'warn'; children
 }
 
 function LayoutBody() {
-  const { session, signOut } = useSession()
+  const { session, signOut, logoutError } = useSession()
   const { data, isError } = useDashboard()
   const online = useOnlineStatus()
   const { pathname } = useLocation()
@@ -164,7 +164,7 @@ function LayoutBody() {
         <nav className="mainnav" aria-label="Principal">
           <div className="mainnav__inner">
             <div className="mainnav__group">
-              {LEFT_LINKS.map((link) => (
+              {LEFT_LINKS.filter(link=>canVisit(session,link.to)).map((link) => (
                 <NavLink key={link.to} to={link.to} className="mainnav__link">
                   <span>{link.label}</span>
                 </NavLink>
@@ -214,6 +214,7 @@ function LayoutBody() {
       </header>
 
       <OfflineBanner />
+      {logoutError && <p role="alert">{logoutError}</p>}
 
       {drawerOpen && (
         <div
@@ -267,7 +268,7 @@ function LayoutBody() {
             )}
 
             <nav className="mobile-drawer__nav" aria-label="Navegación móvil">
-              {ALL_LINKS.map((link) => (
+              {ALL_LINKS.filter(link=>canVisit(session,link.to)).map((link) => (
                 <NavLink
                   key={link.to}
                   to={link.to}

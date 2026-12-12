@@ -7,7 +7,7 @@
  */
 
 export type PlanKind = 'D' | 'E'
-export type PlanStatus = 'COVERED' | 'COVERED_BY_TRANSIT' | 'AT_RISK' | 'CANCELLED'
+export type PlanStatus = 'COVERED' | 'COVERED_BY_TRANSIT' | 'AT_RISK' | 'CANCELLED' | 'EXECUTED'
 export type DeadlineState = 'UPCOMING' | 'OVERDUE' | 'MET'
 
 export interface PlanKpis {
@@ -47,12 +47,15 @@ export interface PlanLine {
   reserved: number
   inTransit: number
   /** El tránsito llega después de la fecha requerida: no cuenta como stock (se marca con «*»). */
+  timely?: number
   transitLate: boolean
   transitEta: string | null
   shortfall: number
 }
 
 export interface PlanDetail extends PlanSummary {
+  version?: number
+  rawStatus?: string
   lines: PlanLine[]
 }
 

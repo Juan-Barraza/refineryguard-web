@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import { apiGet } from '../../shared/api/client'
+import { createContext, useCallback, useContext, useMemo, useEffect, useState, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { apiGet, apiPost, setCsrf } from '../../shared/api/client'
 import { ROLES, type Role } from '../../shared/types/roles'
 
 /**
@@ -11,19 +12,22 @@ export interface Session {
   mode: 'core' | 'demo'
   role: Role
   name: string
+  permissions?: string[]
 }
 
-// Provisional hasta tener el cliente generado desde OpenAPI.
 interface MeResponse {
-  name: string
+  display_name: string
+  csrf_token: string
+  permissions: string[]
   role: Role
 }
 
 interface SessionContextValue {
   session: Session | null
   enterDemo: (role: Role) => void
-  signInWithCore: () => Promise<void>
+  signInWithCore: (identifier: string, password: string) => Promise<void>
   signOut: () => void
+  logoutError?: string
 }
 
 const DEMO_KEY = 'ecostock.demo-role'
@@ -66,25 +70,73 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setSession({ mode: 'demo', role, name: demoName(role) })
   }, [])
 
-  const signInWithCore = useCallback(async () => {
-    const me = await apiGet<MeResponse>('/me')
-    setSession({ mode: 'core', role: me.role, name: me.name })
-  }, [])
+  const cache = useQueryClient()
+  const [checking, setChecking] = useState(!session)
+  const [logoutError, setLogoutError] = useState<string>()
+  const accept = useCallback(
+    (me: MeResponse) => {
+      cache.clear()
+      setCsrf(me.csrf_token)
+      setSession({ mode: 'core', role: me.role, name: me.display_name, permissions: me.permissions })
+    },
+    [cache],
+  )
 
-  const signOut = useCallback(() => {
+  const clear = useCallback(() => {
+    setCsrf(null)
+    cache.clear()
+    setLogoutError(undefined)
     try {
       window.sessionStorage.removeItem(DEMO_KEY)
     } catch {
-      /* nada que limpiar */
+      /* sin almacenamiento */
     }
     setSession(null)
-  }, [])
+  }, [cache])
 
-  const value = useMemo(
-    () => ({ session, enterDemo, signInWithCore, signOut }),
-    [session, enterDemo, signInWithCore, signOut],
+  useEffect(() => {
+    window.addEventListener('core:expired', clear)
+    return () => window.removeEventListener('core:expired', clear)
+  }, [clear])
+
+  useEffect(() => {
+    if (!checking) return
+    const controller = new AbortController()
+    apiGet<MeResponse>('/me', controller.signal)
+      .then((me) => {
+        if (!controller.signal.aborted) accept(me)
+      })
+      .catch(() => {
+        /* Una sesión ausente deja el formulario disponible. */
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setChecking(false)
+      })
+    return () => controller.abort()
+  }, [checking, accept])
+
+  const signInWithCore = useCallback(
+    async (identifier: string, password: string) => {
+      accept(await apiPost<MeResponse>('/login', { identifier: identifier.trim(), password }))
+    },
+    [accept],
   )
 
+  const signOut = useCallback(async () => {
+    try {
+      if (session?.mode === 'core') await apiPost<void>('/logout', undefined)
+      clear()
+    } catch {
+      setLogoutError('No se pudo confirmar la salida. Vuelve a intentarlo.')
+    }
+  }, [session, clear])
+
+  const value = useMemo(
+    () => ({ session, enterDemo, signInWithCore, signOut, logoutError }),
+    [session, enterDemo, signInWithCore, signOut, logoutError],
+  )
+
+  if (checking) return null
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }
 
@@ -92,4 +144,12 @@ export function useSession(): SessionContextValue {
   const context = useContext(SessionContext)
   if (!context) throw new Error('useSession debe usarse dentro de SessionProvider')
   return context
+}
+
+export function canVisit(session: Session | null, path: string) {
+  if (!session) return false
+  if (session.mode === 'demo') return true
+  if (path.startsWith('/recommendations')) return !!session.permissions?.includes('recommendations:read')
+  if (path.startsWith('/simulations')) return !!session.permissions?.includes('policy:simulate')
+  return true
 }

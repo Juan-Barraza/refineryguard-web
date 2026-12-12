@@ -84,7 +84,7 @@ describe('DotWave (fondo del login)', () => {
 })
 
 describe('login con Dot Wave', () => {
-  it('conserva el h1 «PrevIA», el botón SSO y los 8 roles demo', async () => {
+  it('conserva el h1 «PrevIA», el acceso con Core y los 8 roles demo', async () => {
     window.sessionStorage.clear()
     window.history.pushState({}, '', '/login')
     render(
@@ -93,7 +93,7 @@ describe('login con Dot Wave', () => {
       </AppProviders>,
     )
     expect(await screen.findByRole('heading', { level: 1, name: 'PrevIA' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /continuar con sso corporativo/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /iniciar sesión/i })).toBeInTheDocument()
     expect(document.querySelectorAll('.role-chip')).toHaveLength(8)
     expect(document.querySelector('.login__dots')).toHaveAttribute('aria-hidden', 'true')
   })

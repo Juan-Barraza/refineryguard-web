@@ -15,7 +15,8 @@ function intensityFor(count: number, colMax: number): 0 | 1 | 2 | 3 | 4 {
   return 1
 }
 
-export function RiskMap({ rows }: { rows: RiskRow[] }) {
+export function RiskMap({ rows,readRecommendations=true }: { rows: RiskRow[]; readRecommendations?:boolean }) {
+  const target=readRecommendations?'/recommendations':'/materials'
   const columnMax: Record<RiskLevel, number> = {
     critical: Math.max(0, ...rows.map((r) => r.critical)),
     high: Math.max(0, ...rows.map((r) => r.high)),
@@ -60,9 +61,9 @@ export function RiskMap({ rows }: { rows: RiskRow[] }) {
             <div className="risk-map__row" role="row" key={row.materialClass}>
               <div className="risk-map__class" role="rowheader">
                 <Link
-                  to={`/recommendations?class=${row.materialClass}`}
+                  to={`${target}?class=${row.materialClass}`}
                   className="risk-map__class-link"
-                  aria-label={`Ver recomendaciones de clase ${row.materialClass} (${formatInteger(row.total)} ${pluralize(row.total, 'material', 'materiales')})`}
+                  aria-label={`${readRecommendations?'Ver recomendaciones':'Ver materiales'} de clase ${row.materialClass} (${formatInteger(row.total)} ${pluralize(row.total, 'material', 'materiales')})`}
                 >
                   <strong>Clase {row.materialClass}</strong>
                   <small>{formatInteger(row.total)} mat.</small>
@@ -91,7 +92,7 @@ export function RiskMap({ rows }: { rows: RiskRow[] }) {
                   )
                 }
 
-                const href = `/recommendations?class=${encodeURIComponent(row.materialClass)}&risk=${encodeURIComponent(level)}`
+                const href = `${target}?class=${encodeURIComponent(row.materialClass)}&risk=${encodeURIComponent(level)}`
 
                 return (
                   <div key={level} role="cell" className="risk-map__cell-wrap">
@@ -100,8 +101,8 @@ export function RiskMap({ rows }: { rows: RiskRow[] }) {
                       className={`risk-cell risk-cell--interactive risk-cell--${level}`}
                       data-level={level}
                       data-intensity={intensity}
-                      aria-label={`${cellAria}. Filtrar en recomendaciones`}
-                      title={`${cellAria} — Ver en recomendaciones`}
+                      aria-label={`${cellAria}. ${readRecommendations?'Filtrar en recomendaciones':'Ver materiales'}`}
+                      title={`${cellAria} — ${readRecommendations?'Ver en recomendaciones':'Ver materiales'}`}
                     >
                       <span className="risk-cell__count">{formatInteger(count)}</span>
                       <span className="risk-cell__share">{shareLabel}</span>

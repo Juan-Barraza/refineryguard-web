@@ -14,15 +14,17 @@ export function LoginPage() {
 
   if (session) return <Navigate to={from} replace />
 
-  async function handleSso() {
+  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
     if (pending) return
     setPending(true)
     setNotice(null)
     try {
-      await signInWithCore()
+      await signInWithCore(String(form.get('identifier')), String(form.get('password')))
       navigate(from, { replace: true })
-    } catch {
-      setNotice('No pudimos validar tu sesión corporativa. Inténtalo de nuevo o entra en modo demo.')
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'No pudimos iniciar la sesión.')
     } finally {
       setPending(false)
     }
@@ -45,17 +47,44 @@ export function LoginPage() {
       <div className="login__center">
         <section className="login__card reveal-scale" aria-labelledby="login-title">
           <img className="login__logo" src="/previa-logo.webp" alt="" width="280" height="91" />
-          <h1 id="login-title" className="sr-only">PrevIA</h1>
+          <h1 id="login-title" className="sr-only">
+            PrevIA
+          </h1>
           <p className="login__tagline">Inventarios inteligentes de repuestos críticos</p>
           <hr className="login__rule" />
 
-          <button type="button" className="login__sso" onClick={handleSso} disabled={pending} aria-busy={pending}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-            </svg>
-            {pending ? 'Validando…' : 'Continuar con SSO corporativo'}
-          </button>
+          <form onSubmit={handleLogin} className="login__credentials">
+            <input
+              name="identifier"
+              aria-label="Usuario o correo"
+              placeholder="Usuario o correo"
+              autoComplete="username"
+              required
+            />
+            <input
+              name="password"
+              aria-label="Contraseña"
+              placeholder="Contraseña"
+              type="password"
+              autoComplete="current-password"
+              required
+            />
+            <button type="submit" className="login__sso" disabled={pending} aria-busy={pending}>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                aria-hidden="true"
+              >
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
+              {pending ? 'Validando…' : 'Iniciar sesión'}
+            </button>
+          </form>
           {notice && (
             <p className="login__notice" role="alert">
               {notice}
@@ -71,6 +100,7 @@ export function LoginPage() {
                 key={role.id}
                 type="button"
                 className={`role-chip${role.id === 'ADIN' ? ' role-chip--suggested' : ''}`}
+                disabled={pending}
                 onClick={() => handleDemo(role.id)}
               >
                 <span className="role-chip__id">{role.id}</span>

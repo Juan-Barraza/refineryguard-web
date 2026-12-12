@@ -39,6 +39,12 @@ export function PolicyReviewCard({ simulation, disabled }: { simulation: Simulat
     )
   }
 
+  if (session?.mode==='core') return <section className="card sim-review">
+    <h2 className="detail-card__title">Revisión de política</h2>
+    <p>Core registra automáticamente las propuestas del análisis. No hay cambios de política para revisar en este trabajo.</p>
+    <Link to="/recommendations" className="text-link">Ver recomendaciones →</Link>
+  </section>
+
   if (!canPropose) {
     return (
       <section className="card sim-review" aria-labelledby="sim-review-title">

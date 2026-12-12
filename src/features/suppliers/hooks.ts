@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { apiGet } from '../../shared/api/client'
+import { suppliers } from '../../shared/api/operations'
 import { isApiError } from '../../shared/errors/ApiError'
 import { useSession } from '../auth/session'
 import type { DemoResult } from '../recommendations/types'
@@ -26,7 +26,7 @@ export function useSuppliers(page: number) {
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
       if (mode === 'demo') { await demoLatency(); return { data: suppliersDemo.list(page, SUPPLIERS_PAGE_SIZE), isDemo: true } }
-      return { data: await apiGet<SupplierPage>(`/suppliers?page=${page}&pageSize=${SUPPLIERS_PAGE_SIZE}`, signal), isDemo: false }
+      return { data: await suppliers(page,SUPPLIERS_PAGE_SIZE,signal), isDemo: false }
     },
   })
 }

@@ -1,12 +1,12 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
-import { apiGet } from '../../shared/api/client'
+import { materials, material } from '../../shared/api/catalog'
 import { isApiError } from '../../shared/errors/ApiError'
 import { useSession } from '../auth/session'
 import type { DemoResult } from '../recommendations/types'
 import { csvFileName, downloadCsv, toCsv } from './csv'
 import { materialsDemo } from './demo'
-import { EXPORT_LIMIT, toApiQuery } from './filters'
+import { EXPORT_LIMIT } from './filters'
 import type { MaterialDetail, MaterialListItem, MaterialPage, MaterialQuery } from './types'
 import { demoLatency } from '../../shared/api/demoLatency'
 
@@ -28,8 +28,14 @@ export function useMaterials(query: MaterialQuery, options: { enabled?: boolean 
     retryDelay: 800,
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
-      if (mode === 'demo') { await demoLatency(); return { data: materialsDemo.list(query), isDemo: true } }
-      return { data: await apiGet<MaterialPage>(`/materials?${toApiQuery(query)}`, signal), isDemo: false }
+      if (mode === 'demo') {
+        await demoLatency()
+        return { data: materialsDemo.list(query), isDemo: true }
+      }
+      return {
+        data: await materials(query, Boolean(session?.permissions?.includes('recommendations:read')), signal),
+        isDemo: false,
+      }
     },
   })
 }
@@ -43,22 +49,21 @@ export function useMaterial(code: string) {
     retry: retryOnce,
     retryDelay: 800,
     queryFn: async ({ signal }) => {
-      if (mode === 'demo') { await demoLatency(); return { data: materialsDemo.get(code), isDemo: true } }
-      return { data: await apiGet<MaterialDetail>(`/materials/${encodeURIComponent(code)}`, signal), isDemo: false }
+      if (mode === 'demo') {
+        await demoLatency()
+        return { data: materialsDemo.get(code), isDemo: true }
+      }
+      return {
+        data: await material(code, Boolean(session?.permissions?.includes('recommendations:read')), signal),
+        isDemo: false,
+      }
     },
   })
 }
 
-/** Todo lo filtrado, página a página, hasta el tope. Cuando Core ofrezca exportación, cambia solo este punto. */
-async function fetchAllMaterials(query: MaterialQuery): Promise<{ items: MaterialListItem[]; truncated: boolean }> {
-  const items: MaterialListItem[] = []
-  const pageSize = 100
-  for (let page = 1; ; page++) {
-    const result = await apiGet<MaterialPage>(`/materials?${toApiQuery({ ...query, page, pageSize })}`)
-    items.push(...result.items)
-    if (items.length >= result.total || result.items.length === 0) return { items, truncated: false }
-    if (items.length >= EXPORT_LIMIT) return { items: items.slice(0, EXPORT_LIMIT), truncated: true }
-  }
+async function fetchAllMaterials(query: MaterialQuery, read: boolean) {
+  const result = await materials({ ...query, page: 1, pageSize: EXPORT_LIMIT }, read)
+  return { items: result.items, truncated: result.total > EXPORT_LIMIT }
 }
 
 export interface ExportResult {
@@ -80,7 +85,7 @@ export function useMaterialsExport(query: MaterialQuery) {
         const demo = mode === 'demo'
         const { items, truncated } = demo
           ? { items: materialsDemo.listAll(query), truncated: false }
-          : await fetchAllMaterials(query)
+          : await fetchAllMaterials(query, Boolean(session?.permissions?.includes('recommendations:read')))
         downloadCsv(toCsv(items, { demo }), csvFileName(new Date(), demo))
         return { count: items.length, truncated }
       } finally {

@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useCallback, useRef } from 'react'
-import { apiGet, apiPost } from '../../shared/api/client'
+import { askCore } from '../../shared/api/insights'
 import { isApiError } from '../../shared/errors/ApiError'
 import { useSession } from '../auth/session'
 import { assistantDemo } from './demo'
@@ -14,12 +14,11 @@ export function useAssistantStatus(enabled: boolean) {
   const mode = session?.mode
   return useQuery<AssistantStatus>({
     queryKey: ['assistant-status', mode],
-    enabled: Boolean(mode) && enabled,
+    enabled: mode === 'demo' && enabled,
     retry: false,
     staleTime: 30_000,
     queryFn: async ({ signal }) => {
-      if (mode === 'demo') return assistantDemo.status()
-      return apiGet<AssistantStatus>('/assistant/status', signal)
+      return assistantDemo.status()
     },
   })
 }
@@ -46,7 +45,7 @@ export function useAskAssistant() {
       controller.current = abort
       try {
         if (mode === 'demo') return await assistantDemo.chat(payload, abort.signal)
-        return await apiPost<AssistantAnswer>('/assistant/chat', payload, abort.signal)
+        return await askCore(payload, abort.signal)
       } finally {
         inFlight.current = false
         controller.current = null

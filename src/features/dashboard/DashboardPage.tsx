@@ -1,3 +1,4 @@
+import { Inbox } from '../operations/CoreActions'
 import { type CSSProperties, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Skeleton } from '../../shared/components/Skeleton'
@@ -13,7 +14,7 @@ import {
   formatSignedPercent,
 } from '../../shared/formatters'
 import { ACTION_LABEL, RISK_META } from '../../shared/labels'
-import { useSession } from '../auth/session'
+import { canVisit, useSession } from '../auth/session'
 import { DashboardStageBeams } from './DashboardStageBeams'
 import { KpiBentoCard } from './KpiBentoCard'
 import { PriorityList } from './PriorityList'
@@ -88,7 +89,8 @@ function ErrorState({ status, onRetry, onSignOut }: { status: number | null; onR
 }
 
 export function DashboardPage() {
-  const { signOut } = useSession()
+  const { session, signOut } = useSession()
+  const readRecommendations=canVisit(session,'/recommendations')
   const { data, isPending, isFetching, error, refetch } = useDashboard()
 
   const stageRef = useRef<HTMLElement>(null)
@@ -166,8 +168,8 @@ export function DashboardPage() {
             </svg>
             {isFetching ? 'Actualizando…' : 'Actualizar'}
           </button>
-          <Link to="/recommendations" className="btn-primary dash__action-btn">
-            Ver recomendaciones
+          <Link to={readRecommendations?'/recommendations':'/materials'} className="btn-primary dash__action-btn">
+            {readRecommendations?'Ver recomendaciones':'Ver materiales'}
             <svg
               width="15"
               height="15"
@@ -243,7 +245,7 @@ export function DashboardPage() {
             label="Planes D/E en riesgo"
             value={formatInteger(d.maintenancePlansAtRisk.atRisk)}
             suffix={`de ${formatInteger(d.maintenancePlansAtRisk.total)} planes`}
-            detail={`Fecha límite de compra < ${d.maintenancePlansAtRisk.deadlineWithinDays} días`}
+            detail={d.maintenancePlansAtRisk.deadlineWithinDays ? `Fecha límite de compra < ${d.maintenancePlansAtRisk.deadlineWithinDays} días` : 'Necesidad sin cobertura a la fecha requerida'}
             revealOrder={2}
           />
           <KpiBentoCard
@@ -252,7 +254,7 @@ export function DashboardPage() {
             tone="gold"
             hasPersistentHover
             label="Recomendaciones críticas"
-            badge={`Análisis ${formatBogotaTime(d.criticalRecommendations.analyzedAt)}`}
+            badge={d.criticalRecommendations.analyzedAt ? `Análisis ${formatBogotaTime(d.criticalRecommendations.analyzedAt)}` : 'Sin análisis visible'}
             value={formatInteger(d.criticalRecommendations.count)}
             suffix="pendientes"
             detail="Requieren validación o aprobación"
@@ -300,9 +302,10 @@ export function DashboardPage() {
       </section>
 
       <section className="dash__panels">
-        <RiskMap rows={d.riskByClass} />
-        <PriorityList items={d.priorities} totalCritical={d.criticalRecommendations.count} asOf={d.asOf} />
+        <RiskMap rows={d.riskByClass} readRecommendations={readRecommendations} />
+        <PriorityList readRecommendations={readRecommendations} items={d.priorities} totalCritical={d.criticalRecommendations.count} asOf={d.asOf} />
       </section>
+      <Inbox />
     </div>
   )
 }

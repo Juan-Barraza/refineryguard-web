@@ -63,7 +63,8 @@ export function RecommendationsPage() {
   }, [unauthorized, signOut])
   const filtered = hasActiveFilters(query)
   const online = useOnlineStatus()
-  const canRunAnalysis = online && analysis.phase !== 'running'
+  const canSimulate = session?.mode==='demo' || session?.permissions?.includes('policy:simulate')
+  const canRunAnalysis = canSimulate && online && analysis.phase !== 'running'
 
   function clearFilters() {
     resetSearch()
@@ -121,7 +122,7 @@ export function RecommendationsPage() {
         onSearch={setSearch}
         risk={riskValue}
         onRisk={(value) => update({ risk: value ? (value.split(',') as RecommendationQuery['risk']) : undefined })}
-        analysisRunning={analysis.phase === 'running'}
+        analysisRunning={!canSimulate || analysis.phase === 'running'}
         onRunAnalysis={analysis.run}
       />
 

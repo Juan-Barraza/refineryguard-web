@@ -45,7 +45,7 @@ function RecRow({
       </td>
       <td className="rec-cell rec-cell--owner" data-label="Responsable" title={item.owner ?? undefined}>{item.owner ?? '—'}</td>
       <td className="rec-cell rec-cell--status" data-label="Estado">
-        <span className={`status-chip status-chip--${item.status}`}>{STATUS_LABEL[item.status]}</span>
+        <span className={`status-chip status-chip--${item.status}`}>{item.coreStatus ? CORE_STATUS[item.coreStatus] ?? STATUS_LABEL[item.status] : STATUS_LABEL[item.status]}</span>
       </td>
       <td className="rec-cell rec-cell--go">
         <span className="rec-go" aria-hidden="true">
@@ -130,4 +130,9 @@ export function RecTableSkeleton({ rows = 7 }: { rows?: number }) {
       </div>
     </div>
   )
+}
+
+const CORE_STATUS: Record<string,string> = {
+  STALE: 'Desactualizada', EXECUTED: 'Ejecutada', ADIN_APPROVED: 'Aprobada por ADIN',
+  BUDGET_APPROVED: 'Presupuesto aprobado', TECH_VALIDATED: 'Validada por Ingeniería'
 }

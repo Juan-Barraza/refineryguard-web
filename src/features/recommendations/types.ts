@@ -10,6 +10,7 @@ import type { Role } from '../../shared/types/roles'
 export type { RecommendationStatus }
 
 export interface RecommendationListItem {
+  coreStatus?: string
   id: string
   materialCode: string
   description: string
@@ -109,6 +110,8 @@ export interface StockProjection {
 }
 
 export interface RecommendationDetail extends RecommendationListItem {
+  core?: import('../../shared/api/catalog').Rec
+  material?: import('../../shared/api/catalog').Material
   version: number
   title: string
   /** Fecha objetivo (recepción o ejecución) propuesta por Core. */

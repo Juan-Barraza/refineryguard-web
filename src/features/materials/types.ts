@@ -36,6 +36,7 @@ export interface MaterialListItem {
 export type MaterialSort = 'risk' | 'code' | 'stock' | 'suggestion'
 
 export interface MaterialQuery {
+  preferInTransit?: boolean
   materialClass?: MaterialClass
   q?: string
   sort: MaterialSort
@@ -93,6 +94,7 @@ export interface OpenOrder {
 
 export interface MaterialDetail extends Omit<MaterialListItem, 'policy'> {
   /** Desde cuándo está agotado en bodega; null si hay stock. */
+  indicators?: { forecast: { monthly_mean:number|null; method:string } | null; risk:number|null }
   stockoutSince: string | null
   /** Orden que explica el tránsito y su ETA revisada. */
   inTransitRef: string | null

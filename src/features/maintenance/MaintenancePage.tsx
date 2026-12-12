@@ -1,3 +1,4 @@
+import { PlanActions } from '../operations/CoreActions'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Skeleton } from '../../shared/components/Skeleton'
@@ -83,7 +84,7 @@ function MaintenanceView({ today }: { today: string }) {
   const [dialogOpen, setDialogOpen] = useState(false)
   const undoCancel = useUndoCancelPlan(selectedId ?? '')
 
-  const canCancel = Boolean(session && canCancelPlan(session.role))
+  const canCancel = Boolean(session && (session.mode==='demo'?canCancelPlan(session.role):session.permissions?.includes('plans:write') && detailQuery.data?.data.rawStatus==='ACTIVE'))
   const showImpact = canCancel && impactFor !== null && impactFor === selectedId && detail?.status !== 'CANCELLED'
 
   function patch(changes: Record<string, string | null>, replace = false) {
@@ -199,6 +200,7 @@ function MaintenanceView({ today }: { today: string }) {
         </>
       )}
 
+      <PlanActions plan={detail} />
       {dialogOpen && detail && (
         <CancelPlanDialog plan={detail} onClose={() => setDialogOpen(false)} onDone={cancelled} onSignOut={signOut} />
       )}

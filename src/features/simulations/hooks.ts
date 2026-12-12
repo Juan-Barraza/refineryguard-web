@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useRef } from 'react'
-import { apiGet, apiPost } from '../../shared/api/client'
+import { apiGet } from '../../shared/api/client'
+import { simulation } from '../../shared/api/insights'
 import { isApiError } from '../../shared/errors/ApiError'
 import { useSession } from '../auth/session'
 import type { DemoResult } from '../recommendations/types'
@@ -30,7 +31,7 @@ export function useSimulation(id: string) {
     refetchInterval: (query) => (query.state.data?.data.status === 'RUNNING' ? simulationPolling.ms : false),
     queryFn: async ({ signal }) => {
       if (mode === 'demo') { await demoLatency(); return { data: simulationsDemo.get(id), isDemo: true } }
-      return { data: await apiGet<SimulationDetail>(`/simulations/${encodeURIComponent(id)}`, signal), isDemo: false }
+      return { data: await simulation(id,signal), isDemo: false }
     },
   })
 }
@@ -47,8 +48,8 @@ export function useLatestSimulationId() {
     queryFn: async ({ signal }) => {
       if (mode === 'demo') { await demoLatency(); return simulationsDemo.latestId() }
       try {
-        const latest = await apiGet<{ id: string }>('/simulations/latest', signal)
-        return latest.id
+        const latest = await apiGet<{ job_id: string }>('/jobs/latest', signal)
+        return latest.job_id
       } catch (error) {
         if (isApiError(error) && error.status === 404) return null
         throw error
@@ -73,7 +74,7 @@ export function useProposePolicyReview(id: string) {
           if (!session) throw new Error('Sin sesión')
           return simulationsDemo.propose(id, payload.reason, session.role)
         }
-        return await apiPost<SimulationDetail>(`/simulations/${encodeURIComponent(id)}/policy-review`, payload)
+        throw new Error('El job de Core ya genera las propuestas aplicables.')
       } finally {
         inFlight.current = false
       }

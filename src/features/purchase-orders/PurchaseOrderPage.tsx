@@ -1,3 +1,4 @@
+import { OrderActions } from '../operations/CoreActions'
 import { useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Skeleton } from '../../shared/components/Skeleton'
@@ -103,6 +104,7 @@ export function PurchaseOrderPage() {
       </section>
 
       <CoverageAlert order={order} />
+      <OrderActions order={order.core} />
 
       <OrdersBoard currentId={order.id} />
 
