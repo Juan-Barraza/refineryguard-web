@@ -317,3 +317,19 @@
 
 .login__credentials { display: grid; gap: .6rem; width: 100%; }
 .login__credentials input { min-width: 0; padding: .7rem 1rem; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .7rem; }
+
+.login__demo-accounts {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.login__demo-accounts summary { cursor: pointer; font-weight: 600; }
+.login__demo-accounts p { margin: 8px 0; }
+.login__demo-accounts dl { display: grid; gap: 4px; }
+.login__demo-accounts dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.login__demo-accounts dd { margin: 0; }

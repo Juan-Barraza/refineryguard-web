@@ -4,6 +4,11 @@ Panel web de abastecimiento y mantenimiento de una refinería: recomendaciones d
 
 React 18, TypeScript, Vite, React Router, TanStack Query y Recharts. Las pruebas usan Vitest y Testing Library.
 
+## Repositorios
+
+- Backend Go, PostgreSQL y despliegue AWS. [refineryguard-core](https://github.com/Juan-Barraza/refineryguard-core)
+- Servicio privado de predicción y chat. [refineryguard-analytics](https://github.com/Juan-Barraza/refineryguard-analytics)
+
 ## Puesta en marcha
 
 Requiere Node 22.
@@ -39,6 +44,25 @@ Abre [PrevIA con AWS](http://127.0.0.1:5174/login). Para el backend local usa `n
 - El navegador accede a `/api/v1/` en el propio frontend. Vite traduce el origen local exacto al del balanceador y mantiene la cookie de AWS separada como `rg_aws_session`. Core valida la sesión, el rol y el token CSRF. Analytics sigue siendo privado.
 - Para comprobar la integración sin escribir datos, ejecuta `npm run test:aws`. Verifica el aislamiento de cookies con un servidor temporal y prueba las rutas protegidas a través de Vite. Una consulta sin sesión debe devolver 401. El login vacío debe devolver 422. Un 403 de origen o un 405 de ruta indican un problema de integración.
 - Para probar la compilación con el mismo proxy, detén el servidor de desarrollo de AWS y ejecuta `npm run build` y `npm run preview:aws`. El proxy solo está disponible en Vite. Consulta la sección de Vercel antes de publicar.
+
+### Cuentas del hackatón
+
+Estas son las cuentas que prepara el [script de usuarios demo de Core](https://github.com/Juan-Barraza/refineryguard-core/blob/main/scripts/demo-ecs.ps1).
+
+| Rol | Usuario |
+| --- | --- |
+| Administración (`ADMIN`) | `admin` |
+| Planeación (`ADIN`) | `adin` |
+| Ingeniería (`ENGINEERING`) | `ingenieria` |
+| Compras (`PROCUREMENT`) | `compras` |
+| Bodega (`WAREHOUSE`) | `bodega` |
+| Mantenimiento (`MAINTENANCE`) | `mantenimiento` |
+| Gerencia (`MANAGER`) | `gerente` |
+| Auditoría (`AUDITOR`) | `auditor` |
+
+**Contraseña pública de la demo para todos los roles** · `DemoCore2026`
+
+En AWS usa estos datos con **Iniciar sesión**. Para replicar el acceso en local, asigna la misma contraseña al aprovisionar las cuentas de prueba. El script conserva las claves de usuarios existentes.
 
 ### Recorrido de prueba
 

@@ -5,6 +5,19 @@ import { DotWave } from './DotWave'
 import { useSession } from './session'
 import './LoginPage.css'
 
+const coreDemoUsers: Record<Role, string> = {
+  ADMIN: 'admin',
+  ADIN: 'adin',
+  ENGINEERING: 'ingenieria',
+  PROCUREMENT: 'compras',
+  WAREHOUSE: 'bodega',
+  MAINTENANCE: 'mantenimiento',
+  MANAGER: 'gerente',
+  AUDITOR: 'auditor',
+}
+
+const publicDemoPassword = 'DemoCore2026'
+
 export function LoginPage() {
   const { session, enterDemo, signInWithCore } = useSession()
   const navigate = useNavigate()
@@ -90,6 +103,19 @@ export function LoginPage() {
               {notice}
             </p>
           )}
+
+          <details className="login__demo-accounts">
+            <summary>Cuentas del hackatón para Core</summary>
+            <p>Contraseña de demo para todos los roles <code>{publicDemoPassword}</code></p>
+            <dl>
+              {ROLES.map(({ id, area }) => (
+                <div key={id}>
+                  <dt>{area} <span>({id})</span></dt>
+                  <dd><code>{coreDemoUsers[id]}</code></dd>
+                </div>
+              ))}
+            </dl>
+          </details>
 
           <div className="login__divider">
             <span className="eyebrow">Modo demo · entrar como</span>
